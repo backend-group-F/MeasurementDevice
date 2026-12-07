@@ -11,10 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Modulers\OutsideTempratureModule\Endpoints\" />
-    <Folder Include="Modulers\OutsideTempratureModule\Models\" />
-    <Folder Include="Modulers\OutsideTempratureModule\Services\" />
-    <Folder Include="Modulers\OutsideTempratureModule\Repositories\" />
+    <Folder Include="Modules\OutdoorTemperatureModule\Endpoints\" />
+    <Folder Include="Modules\OutdoorTemperatureModule\Services\" />
+    <Folder Include="Modules\OutdoorTemperatureModule\Repositories\" />
   </ItemGroup>
 
 </Project>
+ 
