@@ -1,7 +1,12 @@
+using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Endpoints;
+using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Repositories;
+using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
+
 builder.Services.AddCors(x =>
 {
     x.AddDefaultPolicy(policy =>
@@ -10,13 +15,20 @@ builder.Services.AddCors(x =>
         policy.AllowAnyMethod();
         policy.AllowAnyHeader();
     });
-
 });
 
+// Register OutdoorTemperature module
+builder.Services.AddSingleton<IOutdoorTemperatureRepository, OutdoorTemperatureRepository>();
+builder.Services.AddScoped<IOutdoorTemperatureService, OutdoorTemperatureService>();
+
 var app = builder.Build();
+
 app.MapOpenApi();
 app.UseCors();
 app.UseAuthorization();
 app.UseHttpsRedirection();
+
+// Map OutdoorTemperature endpoints
+app.MapOutdoorTemperatureEndpoints();
 
 app.Run();
