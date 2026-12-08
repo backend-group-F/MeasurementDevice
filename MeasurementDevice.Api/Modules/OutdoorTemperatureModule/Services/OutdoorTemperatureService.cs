@@ -29,7 +29,7 @@ namespace MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Services
             if (request.Location != "outside")
                 return false;
 
-            if (request.Timestamp == default)
+            if (!DateTimeOffset.TryParse(request.Timestamp, out var timestamp))
                 return false;
 
             var response = new OutdoorTemperatureResponse
@@ -39,7 +39,7 @@ namespace MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Services
                 Location = request.Location,
                 Value = request.Value,
                 Unit = request.Unit,
-                Timestamp = request.Timestamp
+                Timestamp = timestamp,
             };
 
             _repository.Save(response);
