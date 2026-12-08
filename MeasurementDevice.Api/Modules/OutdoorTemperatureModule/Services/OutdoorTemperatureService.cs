@@ -23,9 +23,20 @@ namespace MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Services
             if (request.Unit != "°C")
                 return false;
 
+            if (request.Type != "temperature")
+                return false;
+
+            if (request.Location != "outside")
+                return false;
+
+            if (request.Timestamp == default)
+                return false;
+
             var response = new OutdoorTemperatureResponse
             {
                 DeviceId = request.DeviceId,
+                Type = request.Type,
+                Location = request.Location,
                 Value = request.Value,
                 Unit = request.Unit,
                 Timestamp = request.Timestamp
