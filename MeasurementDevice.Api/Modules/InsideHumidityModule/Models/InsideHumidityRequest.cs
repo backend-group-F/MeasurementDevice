@@ -1,5 +1,6 @@
 // RFDL
 
+using System.Text.Json.Serialization;
 namespace MeasurementDevice.Api.Modules.InsideHumidityModule.Models;
 
 // ========================================
@@ -13,8 +14,9 @@ public class InsideHumidityRequest
     public string? Type { get; set; }
     public string? Location { get; set; }
 
-    // We use double? so a missing value doesn't become 0.
-    public double? Value { get; set; }
+// Only accept JSON numbers as measurement values.
+[JsonNumberHandling(JsonNumberHandling.Strict)]
+public double? Value { get; set; }
 
     public string? Unit { get; set; }
 
