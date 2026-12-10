@@ -24,10 +24,18 @@ builder.Services.AddScoped<IOutdoorTemperatureService, OutdoorTemperatureService
 
 var app = builder.Build();
 
+
+
 app.MapOpenApi();
+
 app.UseCors();
-app.UseAuthorization();
 app.UseHttpsRedirection();
+
+// Enable dashboard files from wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.UseAuthorization();
 
 // Map OutdoorTemperature endpoints
 app.MapOutdoorTemperatureEndpoints();
