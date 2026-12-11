@@ -215,12 +215,12 @@ Progress and outstanding dependencies are communicated during group reviews.
 - [Humidity Features and User Stories](../planning/Humidity_Features_User_Stories.md)
 - [Jira – Indoor Humidity Monitoring](https://yh-team-otcu20z5.atlassian.net/browse/MD-1)
 
-### 15. Approval
+### 15. Approval and Sign-Off
 
-| **Responsible** | **Status** |
-|---|---|
-| **RFDL** | Pending review |
-| **Peer Reviewer** | Pending review |
+| **Name** | **Role** | **Date** | **Signature** |
+|---|---|---|---|
+| Ricardo Fernandez | Author / Tester | 2026-12-11 | RFDL |
+| Pending | Peer Reviewer | Pending | Pending |
 
 ---
 

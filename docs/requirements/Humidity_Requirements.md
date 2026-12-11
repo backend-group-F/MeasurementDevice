@@ -353,7 +353,13 @@ These references support the testing and documentation
 methodology used throughout the project. They do not
 introduce additional examination requirements.
 
+### Approval and Sign-Off
+
+| **Name** | **Role** | **Date** | **Signature** |
+|---|---|---|---|
+| Ricardo Fernandez | Author / Module Responsible | 2026-12-11 | RFDL |
+| Pending | Peer Reviewer | Pending | Pending |
+
+
 Documented: 2026-12-11.
-
-
 *//RFDL*

@@ -446,7 +446,14 @@ Section 5 – Planning and Agile Ways of Working.
 | **4.5.1** | Collaborative User Story Writing |
 | **4.5.2** | Acceptance Criteria |
 
+
+### Approval and Sign-Off
+
+| **Name** | **Role** | **Date** | **Signature** |
+|---|---|---|---|
+| Ricardo Fernandez | Author / Module Responsible | 2026-12-11 | RFDL |
+| Pending | Peer Reviewer | Pending | Pending |
+
+
 Documented: 2026-12-11.
-
-
 *//RFDL*
