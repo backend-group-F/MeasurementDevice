@@ -1,0 +1,20 @@
+{
+    "markdown.styles": [
+        "./docs/styles/documentation.css"
+    ],
+
+    "markdown-pdf.styles": [
+        "./docs/styles/documentation.css"
+    ],
+
+    "markdown-pdf.printBackground": true,
+    "markdown-pdf.format": "A4",
+    "markdown-pdf.orientation": "portrait",
+
+    "markdown-pdf.displayHeaderFooter": false,
+
+    "markdown-pdf.margin.top": "0mm",
+    "markdown-pdf.margin.bottom": "0mm",
+    "markdown-pdf.margin.left": "0mm",
+    "markdown-pdf.margin.right": "0mm"
+}
