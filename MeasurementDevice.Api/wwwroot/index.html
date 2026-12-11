@@ -1,0 +1,76 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Measurement Dashboard</title>
+
+    <!-- Connect CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Measurement Dashboard</h1>
+        <p>Live Sensor Monitoring</p>
+    </header>
+
+    <main>
+        <section class="dashboard">
+
+            <!-- Outdoor Temperature -->
+            <div class="card">
+                <h2>Outdoor Temperature</h2>
+                <p class="value" id="outdoorTemperature">-- °C</p>
+                <p>Device ID: <span id="outdoorDeviceId">--</span></p>
+                <p>Type: <span id="outdoorType">--</span></p>
+                <p>Location: <span id="outdoorLocation">--</span></p>
+                <p>Timestamp: <span id="outdoorTimestamp">--</span></p>
+                <p id="outdoorStatus">Waiting for data...</p>
+            </div>
+
+            <!-- Indoor Temperature -->
+            <div class="card">
+                <h2>Indoor Temperature</h2>
+                <p class="value" id="indoorTemperature">-- °C</p>
+                <p>Device ID: <span id="indoorTempDeviceId">--</span></p>
+                <p>Type: <span id="indoorTempType">--</span></p>
+                <p>Location: <span id="indoorTempLocation">--</span></p>
+                <p>Timestamp: <span id="indoorTempTimestamp">--</span></p>
+                <p id="indoorTempStatus">Waiting for data...</p>
+            </div>
+
+            <!-- Indoor Humidity -->
+            <div class="card">
+                <h2>Indoor Humidity</h2>
+                <p class="value" id="indoorHumidity">-- %</p>
+                <p>Device ID: <span id="humidityDeviceId">--</span></p>
+                <p>Type: <span id="humidityType">--</span></p>
+                <p>Location: <span id="humidityLocation">--</span></p>
+                <p>Timestamp: <span id="humidityTimestamp">--</span></p>
+                <p id="humidityStatus">Waiting for data...</p>
+            </div>
+
+            <!-- Indoor Pressure -->
+            <div class="card">
+                <h2>Indoor Pressure</h2>
+                <p class="value" id="indoorPressure">-- hPa</p>
+                <p>Device ID: <span id="pressureDeviceId">--</span></p>
+                <p>Type: <span id="pressureType">--</span></p>
+                <p>Location: <span id="pressureLocation">--</span></p>
+                <p>Timestamp: <span id="pressureTimestamp">--</span></p>
+                <p id="pressureStatus">Waiting for data...</p>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Connect JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
