@@ -1,8 +1,7 @@
 using System.Reflection;
-using MeasurementDevice.Api.Modulers.InsideTemperatureModule.Endpoints;
-using MeasurementDevice.Api.Modulers.InsideTemperatureModule.Repositories;
-using MeasurementDevice.Api.Modulers.InsideTemperatureModule.Services;
-
+using MeasurementDevice.Api.Modules.InsideTemperatureModule.Endpoints;
+using MeasurementDevice.Api.Modules.InsideTemperatureModule.Repositories;
+using MeasurementDevice.Api.Modules.InsideTemperatureModule.Services;
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Endpoints;
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Repositories;
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Services;

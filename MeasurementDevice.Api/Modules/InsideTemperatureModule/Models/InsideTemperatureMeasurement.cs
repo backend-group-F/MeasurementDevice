@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MeasurementDevice.Api.Modulers.InsideTemperatureModule.Models;
+namespace MeasurementDevice.Api.Modules.InsideTemperatureModule.Models;
 
 public class InsideTemperatureMeasurement
 {
