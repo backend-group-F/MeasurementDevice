@@ -1,4 +1,9 @@
-using System.Reflection;
+
+
+using MeasurementDevice.Api.Modules.InsideHumidityModule.Endpoints;
+using MeasurementDevice.Api.Modules.InsideHumidityModule.Repositories;
+using MeasurementDevice.Api.Modules.InsideHumidityModule.Services;
+//using System.Reflection;
 using MeasurementDevice.Api.Modules.InsideTemperatureModule.Endpoints;
 using MeasurementDevice.Api.Modules.InsideTemperatureModule.Repositories;
 using MeasurementDevice.Api.Modules.InsideTemperatureModule.Services;
@@ -10,8 +15,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
-//builder.Services.AddAuthorization();
-
 builder.Services.AddCors(x =>
 {
     x.AddDefaultPolicy(policy =>
@@ -21,6 +24,10 @@ builder.Services.AddCors(x =>
         policy.AllowAnyHeader();
     });
 });
+
+//  Register Indoor Humidity Module
+builder.Services.AddSingleton<IInsideHumidityRepository, InsideHumidityRepository>();
+builder.Services.AddScoped<IInsideHumidityService, InsideHumidityService>();
 
 builder.Services.AddSingleton<InsideTemperatureRepository>();
 builder.Services.AddScoped<InsideTemperatureService>();
@@ -41,5 +48,8 @@ app.UseStaticFiles();
 app.MapInsideTemperatureEndpoints();
 // Map OutdoorTemperature endpoints
 app.MapOutdoorTemperatureEndpoints();
+
+// RFDL - Map Indoor Humidity Endpoints
+app.MapInsideHumidityEndpoints();
 
 app.Run();
