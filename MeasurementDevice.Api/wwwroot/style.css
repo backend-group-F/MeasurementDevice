@@ -1,0 +1,232 @@
+﻿
+/* General page styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6f9;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+    background: #164b35;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+    header h1 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+        header h1::before {
+            content: "🎄 ";
+        }
+
+        header h1::after {
+            content: " ❄️";
+        }
+
+    header p {
+        font-size: 15px;
+        opacity: 0.9;
+    }
+
+/* Dashboard layout */
+main {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+/* Measurement cards */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border-left: 5px solid #198754;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease;
+}
+
+    .card:nth-child(even) {
+        border-left-color: #c62828;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+    }
+
+    .card h2 {
+        font-size: 21px;
+        margin-bottom: 20px;
+        color: #164b35;
+    }
+
+/* Main measurement value */
+.value {
+    font-size: 36px;
+    font-weight: bold;
+    color: #198754;
+    margin-bottom: 20px;
+}
+
+/* Device information */
+.card p:not(.value) {
+    font-size: 14px;
+    margin: 12px 0;
+    color: #555;
+    overflow-wrap: anywhere;
+}
+
+.card p span {
+    font-weight: bold;
+    color: #222;
+}
+
+/* Connection status */
+#outdoorStatus,
+#indoorTempStatus,
+#humidityStatus,
+#pressureStatus {
+    margin-top: 20px;
+    padding: 10px;
+    background: #f1f5f2;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* Smaller screens */
+@media (max-width: 700px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #1e3a5f;
+    color: white;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+    header h1 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    header p {
+        color: #cbd5e1;
+    }
+
+main {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid #2563eb;
+}
+
+    .card h2 {
+        font-size: 19px;
+        margin-bottom: 20px;
+    }
+
+.value {
+    font-size: 36px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 12px;
+}
+
+.card p:last-child {
+    color: #64748b;
+}
+
+.updated {
+    margin-top: 30px;
+    text-align: center;
+    color: #64748b;
+}
+
+@media (max-width: 650px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+}
+
+/* Simple Christmas touch */
+
+header {
+    background: #164b35;
+}
+
+    header h1::before {
+        content: "🎄 ";
+    }
+
+    header h1::after {
+        content: " ❄️";
+    }
+
+.card {
+    border-left: 5px solid #198754;
+}
+
+    .card:nth-child(even) {
+        border-left-color: #c62828;
+    }
+
+.value {
+    color: #198754;
+}
+
