@@ -1,4 +1,4 @@
-﻿
+﻿const humidityApiUrl = "/api/measurements/indoor/humidity";
 const outdoorApiUrl = "/api/measurements/outdoor/temperature/";
 const indoorApiUrl = "/api/measurements/inside/temperature/latest";
 
@@ -71,9 +71,44 @@ async function loadIndoorTemperature() {
         console.error("Indoor temperature error:", error);
     }
 }
+async function loadIndoorHumidity() {
+    try {
+        const response = await fetch(humidityApiUrl);
 
+        if (!response.ok) {
+            throw new Error("Could not retrieve indoor humidity.");
+        }
+
+        const measurement = await response.json();
+
+        document.getElementById("indoorHumidity").textContent =
+            `${measurement.value} ${measurement.unit}`;
+
+        document.getElementById("humidityDeviceId").textContent =
+            measurement.deviceId;
+
+        document.getElementById("humidityType").textContent =
+            measurement.type;
+
+        document.getElementById("humidityLocation").textContent =
+            measurement.location;
+
+        document.getElementById("humidityTimestamp").textContent =
+            new Date(measurement.timestamp).toLocaleString();
+
+        document.getElementById("humidityStatus").textContent = "Connected";
+
+    } catch (error) {
+        document.getElementById("humidityStatus").textContent =
+            "Waiting for sensor data";
+
+        console.error("Indoor humidity error:", error);
+    }
+}
 loadOutdoorTemperature();
 loadIndoorTemperature();
+loadIndoorHumidity();
 
 setInterval(loadOutdoorTemperature, 30000);
 setInterval(loadIndoorTemperature, 30000);
+setInterval(loadIndoorHumidity, 30000);
