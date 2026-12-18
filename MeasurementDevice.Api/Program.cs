@@ -1,23 +1,26 @@
 
-
 using MeasurementDevice.Api.Modules.InsideHumidityModule.Endpoints;
 using MeasurementDevice.Api.Modules.InsideHumidityModule.Repositories;
 using MeasurementDevice.Api.Modules.InsideHumidityModule.Services;
-//using System.Reflection;
+
 using MeasurementDevice.Api.Modules.InsideTemperatureModule.Endpoints;
 using MeasurementDevice.Api.Modules.InsideTemperatureModule.Repositories;
 using MeasurementDevice.Api.Modules.InsideTemperatureModule.Services;
+
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Endpoints;
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Repositories;
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// API
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
-builder.Services.AddCors(x =>
+
+// CORS
+builder.Services.AddCors(options =>
 {
-    x.AddDefaultPolicy(policy =>
+    options.AddDefaultPolicy(policy =>
     {
         policy.AllowAnyOrigin();
         policy.AllowAnyMethod();
@@ -25,31 +28,34 @@ builder.Services.AddCors(x =>
     });
 });
 
-//  Register Indoor Humidity Module
+// Inomhus luftfuktighet
 builder.Services.AddSingleton<IInsideHumidityRepository, InsideHumidityRepository>();
 builder.Services.AddScoped<IInsideHumidityService, InsideHumidityService>();
 
+// Inomhustemperatur
 builder.Services.AddSingleton<InsideTemperatureRepository>();
 builder.Services.AddScoped<InsideTemperatureService>();
 
-// Register OutdoorTemperature module
+// Utomhustemperatur
 builder.Services.AddSingleton<IOutdoorTemperatureRepository, OutdoorTemperatureRepository>();
 builder.Services.AddScoped<IOutdoorTemperatureService, OutdoorTemperatureService>();
+
 var app = builder.Build();
-app.MapOpenApi();
-app.UseCors();
+
+// Middleware
 app.UseHttpsRedirection();
-// Enable dashboard files from wwwroot
+app.UseCors();
+
+// Dashboard
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-//app.UseAuthorization();
+// OpenAPI
+app.MapOpenApi();
 
+// Endpoints
 app.MapInsideTemperatureEndpoints();
-// Map OutdoorTemperature endpoints
 app.MapOutdoorTemperatureEndpoints();
-
-// RFDL - Map Indoor Humidity Endpoints
 app.MapInsideHumidityEndpoints();
 
 app.Run();
