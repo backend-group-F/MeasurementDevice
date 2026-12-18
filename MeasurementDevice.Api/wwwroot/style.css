@@ -1,0 +1,120 @@
+﻿
+/* General page styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6f9;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+    background: #164b35;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+    header h1 {
+        font-size: 26px;
+        margin-bottom: 8px;
+    }
+
+        header h1::before {
+            content: "🎄 ";
+        }
+
+        header h1::after {
+            content: " ❄️";
+        }
+
+    header p {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+/* Dashboard layout */
+main {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 0 15px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* Measurement cards */
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    border-left: 4px solid #198754;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+    .card:nth-child(even) {
+        border-left-color: #c62828;
+    }
+
+    .card h2 {
+        font-size: 18px;
+        margin-bottom: 12px;
+        color: #164b35;
+    }
+
+/* Main measurement value */
+.value {
+    font-size: 30px;
+    font-weight: bold;
+    color: #198754;
+    margin-bottom: 12px;
+}
+
+/* Device information */
+.card p:not(.value) {
+    font-size: 13px;
+    margin: 8px 0;
+    color: #555;
+    overflow-wrap: anywhere;
+}
+
+.card p span {
+    font-weight: bold;
+    color: #222;
+}
+
+/* Connection status */
+#outdoorStatus,
+#indoorTempStatus,
+#humidityStatus,
+#pressureStatus {
+    margin-top: 12px;
+    padding: 8px;
+    background: #f1f5f2;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* Smaller screens */
+@media (max-width: 650px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}

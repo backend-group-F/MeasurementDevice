@@ -1,7 +1,11 @@
 
-using MeasurementDevice.Api.Modulers.InsideTemperatureModule.Endpoints;
-using MeasurementDevice.Api.Modulers.InsideTemperatureModule.Repositories;
-using MeasurementDevice.Api.Modulers.InsideTemperatureModule.Services;
+using MeasurementDevice.Api.Modules.InsideHumidityModule.Endpoints;
+using MeasurementDevice.Api.Modules.InsideHumidityModule.Repositories;
+using MeasurementDevice.Api.Modules.InsideHumidityModule.Services;
+
+using MeasurementDevice.Api.Modules.InsideTemperatureModule.Endpoints;
+using MeasurementDevice.Api.Modules.InsideTemperatureModule.Repositories;
+using MeasurementDevice.Api.Modules.InsideTemperatureModule.Services;
 
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Endpoints;
 using MeasurementDevice.Api.Modules.OutdoorTemperatureModule.Repositories;
@@ -23,6 +27,10 @@ builder.Services.AddCors(options =>
         policy.AllowAnyHeader();
     });
 });
+
+// Inomhus luftfuktighet
+builder.Services.AddSingleton<IInsideHumidityRepository, InsideHumidityRepository>();
+builder.Services.AddScoped<IInsideHumidityService, InsideHumidityService>();
 
 // Inomhustemperatur
 builder.Services.AddSingleton<InsideTemperatureRepository>();
@@ -48,5 +56,6 @@ app.MapOpenApi();
 // Endpoints
 app.MapInsideTemperatureEndpoints();
 app.MapOutdoorTemperatureEndpoints();
+app.MapInsideHumidityEndpoints();
 
 app.Run();
