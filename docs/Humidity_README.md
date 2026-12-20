@@ -9,11 +9,11 @@
 | **Project** | MeasurementDevice |
 | **Module** | InsideHumidityModule |
 | **Responsible** | Ricardo Fernandez (RFDL) |
-| **Version** | 1.1 |
+| **Version** | 1.2 |
 | **Date** | 2026-12-20 |
 | **Branch** | `docs/final-verification` |
 | **Framework** | ASP.NET Core / .NET 11 |
-| **Status** | Local verification completed – Final integration pending |
+| **Status** | Functional and live integration verified – Final acceptance pending |
 | **Jira Reference** | [MD-24](https://yh-team-otcu20z5.atlassian.net/browse/MD-24) |
 
 ### 2. System Overview
@@ -22,7 +22,7 @@ The indoor humidity module receives, validates, stores and exposes indoor humidi
 
 The module operates within a shared ASP.NET Core application structured as a modular monolith.
 
-The intended system data flow is:
+The system data flow is:
 
 **Data Source → MQTT Broker → Climate Relay → Backend API → Dashboard**
 
@@ -35,6 +35,7 @@ Detailed architecture and UML diagrams are available in the [System Architecture
 - .NET 11 SDK.
 - Git.
 - Postman or an equivalent HTTP client.
+- Climate Relay application for live sensor integration.
 - A repository revision containing the indoor humidity module.
 
 The module was developed and tested using .NET SDK 11.0.101.
@@ -69,23 +70,38 @@ If the local HTTPS development certificate is not trusted, run:
 
 ```powershell
 dotnet dev-certs https --trust
+```
 
 #### 3.5 Dashboard and Relay
 
-The dashboard retrieves measurements through the backend API.
+After starting the backend, open the shared dashboard in a web browser:
 
-The supplied relay application forwards incoming measurements to the corresponding POST endpoint.
+`https://localhost:8001`
+
+The dashboard retrieves measurement data automatically at 30-second intervals.
+
+The supplied relay application receives measurement data through MQTT and forwards it to the corresponding API endpoint.
 
 [Climate Relay – Nackademin](https://github.com/avanoria-nackademin-kvalit/backend-for-testdevelopers/tree/main/climate-relay)
 
-Final relay and dashboard configuration instructions will be documented following integration.
+From the directory containing ClimateRelay.exe, run:
+
+```powershell
+.\ClimateRelay.exe -type inside-humidity -url https://localhost:8001/api/measurements/indoor/humidity
+```
+
+The indoor humidity relay can operate simultaneously with the relays for the other measurement areas in separate terminal windows.
+
+Live relay-to-API and relay-to-dashboard integration was successfully verified on 2026-12-20.
 
 ### 4. API Endpoints
 
 | **Method** | **Endpoint** | **Purpose** |
 |---|---|---|
 | **POST** | `/api/measurements/indoor/humidity` | Receive and validate measurements. |
-| **GET** | `/api/measurements/indoor/humidity` | Retrieve the chronologically latest valid measurement. |
+| **GET** | `/api/measurements/indoor/humidity` | Retrieve the latest stored valid measurement. |
+
+The chronological measurement ordering described below reflects the locally verified correction submitted through PR #5. Final post-merge verification remains outstanding.
 
 #### 4.1 POST – Submit Measurement
 
@@ -106,41 +122,15 @@ Final relay and dashboard configuration instructions will be documented followin
 
 | **Status Code** | **Description** |
 |---|---|
-| **200 OK** | Valid measurement accepted. Storage is updated only if empty or if the measurement has a newer chronological timestamp. |
+| **200 OK** | Valid measurement accepted. With the timestamp ordering correction, storage is updated only if empty or if the measurement has a newer chronological timestamp. |
 | **400 Bad Request** | Invalid measurement or request body. |
 
 #### 4.2 GET – Retrieve Measurement
 
 | **Status Code** | **Description** |
 |---|---|
-| **200 OK** | Chronologically latest valid measurement returned as JSON. |
+| **200 OK** | Latest stored valid measurement returned as JSON. |
 | **404 Not Found** | No measurement is currently stored. |
-
-
-### 4.3 — Dashboard and Relay
-
-Replace the entire Section 3.5 with:
-
-```markdown
-#### 3.5 Dashboard and Relay
-
-After starting the backend, open the shared dashboard in a web browser:
-
-`https://localhost:8001`
-
-The dashboard retrieves measurement data automatically at 30-second intervals.
-
-The supplied relay application receives measurement data through MQTT and forwards it to the corresponding API endpoint.
-
-[Climate Relay – Nackademin](https://github.com/avanoria-nackademin-kvalit/backend-for-testdevelopers/tree/main/climate-relay)
-
-The indoor humidity POST endpoint is:
-
-`https://localhost:8001/api/measurements/indoor/humidity`
-
-The dashboard has been verified locally using controlled API submissions.
-
-Complete relay-to-dashboard verification and post-merge integration testing remain outstanding.
 
 ### 5. Measurement Validation
 
@@ -198,9 +188,13 @@ InsideHumidityModule/
 | **Synchronized Repository Access** | Protects storage and retrieval operations against concurrent access. |
 | **Dashboard Error Handling** | Distinguishes missing measurements from connection failures and prevents stale values from being presented as current data. |
 
+Chronological measurement ordering, synchronized repository access and improved dashboard error handling have been implemented and verified locally in their respective correction branches.
+
+These corrections remain subject to peer review and final post-merge verification.
+
 ### 8. Testing and Verification
 
-The module has been verified locally through manual functional, confirmation, regression and controlled integration testing using Postman and Google Chrome.
+The module has been verified through manual functional, confirmation, regression, controlled integration and live integration testing using Postman, Google Chrome and Climate Relay.
 
 Testing covers valid and invalid measurements, humidity boundaries, mandatory fields, timestamps, HTTP responses, measurement retrieval, chronological ordering, data preservation and dashboard behaviour.
 
@@ -214,11 +208,39 @@ Three defects were identified, corrected and successfully verified locally.
 
 A total of 19 distinct regression test cases passed across the three defect correction activities.
 
-Detailed execution results, requirements coverage and outstanding verification activities are available in the associated QA documentation.
+#### 8.1 Live Integration Verification
+
+Live Climate Relay integration was successfully verified on 2026-12-20 using the shared main branch at commit `20d624a`.
+
+Actual sensor measurements were received through Climate Relay, accepted by the corresponding API endpoints, retrieved through GET requests and displayed on the shared dashboard.
+
+| **Measurement Area** | **Observed Value** | **Verdict** |
+|---|---:|---|
+| Indoor humidity | 30% | PASS |
+| Indoor temperature | 23.5 °C | PASS |
+| Outdoor temperature | 4 °C | PASS |
+| Indoor pressure | Not available during testing | NOT RUN |
+
+All three implemented measurement areas operated successfully during simultaneous live integration testing.
+
+#### 8.2 Verification Summary
+
+| **Metric** | **Result** |
+|---|---|
+| Requirements traceability | 43/43 (100%) |
+| Functional requirements verified across tested revisions | 20/20 (100%) |
+| Regression tests passed | 19/19 |
+| Defects corrected and locally verified | 3/3 |
+| Indoor humidity relay integration | PASS |
+| Live measurement areas verified | 3/4 |
+| Shared system verification | PARTIAL |
+| Final system acceptance | Pending |
+
+The verification results represent cumulative evidence obtained across the documented implementation revisions and correction branches.
 
 Peer review and post-merge verification of the latest corrections remain outstanding.
 
-#### 8.1 QA Documentation
+#### 8.3 QA Documentation
 
 | **Document** | **Purpose** |
 |---|---|
@@ -253,6 +275,10 @@ Jira is used for planning, implementation tasks, verification activities and def
 | **MD-22** | Formal QA Documentation |
 | **MD-23** | Technical Diagrams and Architecture |
 | **MD-24** | README and AI Disclosure |
+| **MD-25** | Climate Relay Integration |
+| **MD-26** | Repository Access and Pull Requests |
+| **MD-27** | Peer Review |
+| **MD-28** | Integrated System Verification |
 | **MD-30** | BUG-001 – Numerical String Validation |
 | **MD-31** | BUG-002 – Dashboard Error Handling |
 | **MD-32** | BUG-003 – Measurement Timestamp Ordering |
@@ -261,9 +287,18 @@ Jira is used for planning, implementation tasks, verification activities and def
 
 [GitHub – MeasurementDevice](https://github.com/backend-group-F/MeasurementDevice)
 
-[Pull Request – Final Verification Documentation](https://github.com/backend-group-F/MeasurementDevice/pull/7)
+#### 9.1 Pull Requests and Peer Review
+
+| **Pull Request** | **Purpose** | **Status** |
+|---|---|---|
+| [PR #4](https://github.com/backend-group-F/MeasurementDevice/pull/4) | Teammate contribution and shared application configuration. | Retrospectively reviewed and approved |
+| [PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5) | Timestamp ordering correction. | Awaiting peer review and integration |
+| [PR #6](https://github.com/backend-group-F/MeasurementDevice/pull/6) | Dashboard error handling correction. | Awaiting peer review and integration |
+| [PR #7](https://github.com/backend-group-F/MeasurementDevice/pull/7) | Final verification documentation. | Awaiting peer review and integration |
 
 Repository write access has been established and changes have been submitted through pull requests.
+
+A retrospective review of PR #4 was completed on 2026-12-20. This review was performed after the pull request had already been merged and does not constitute pre-merge approval.
 
 The latest corrections and documentation updates remain subject to peer review and final integration verification.
 
@@ -348,7 +383,7 @@ The same structured approach was applied to technical and QA documentation. Docu
 
 #### 10.4 Verification of AI-Assisted Work
 
-AI-assisted implementation was verified through local application builds, execution, manual API testing using Postman and dashboard testing using Google Chrome.
+AI-assisted implementation was verified through local application builds, execution, manual API testing using Postman, dashboard testing using Google Chrome and live sensor integration using Climate Relay.
 
 Test verdicts were based on observed application behaviour rather than AI-generated execution results.
 
@@ -373,21 +408,25 @@ The responsible student retains accountability for the implementation, technical
 ### 11. Known Limitations
 
 - Measurements are stored in memory rather than persistent storage.
-- Only the chronologically latest valid measurement is retained.
-- Measurements with identical chronological timestamps preserve the existing measurement.
+- Only the latest stored valid measurement is retained.
+- The locally verified timestamp ordering correction preserves existing measurements when older or equally timestamped measurements are received.
 - Restarting the application clears stored measurements.
 - Measurement history is not maintained.
 - The dashboard retrieves measurements at 30-second intervals.
-- Complete relay-to-dashboard verification remains outstanding.
 - Peer review and post-merge verification of the latest corrections remain outstanding.
 - Complete shared system verification remains outstanding.
-- Indoor pressure is outside the assigned indoor humidity responsibility.
+- Indoor pressure was not verified and is outside the assigned indoor humidity responsibility.
 - Concurrent repository access has not been independently stress-tested.
 - Dedicated performance and security testing have not been performed.
+- Cumulative verification results do not establish final acceptance of a single merged implementation revision.
 
 ### 12. Approval and Sign-Off
 
-The author confirms that this document describes the current local implementation, documented verification results and known limitations.
+The author confirms that this document describes the module implementation, technical decisions, documented verification results, AI usage and known limitations.
+
+This approval covers the completed functional, confirmation, regression and live integration testing within the documented scope and tested implementation revisions.
+
+Outstanding peer reviews, indoor pressure integration and final post-merge verification are excluded from this approval.
 
 This approval does not constitute final acceptance of the integrated system.
 
@@ -398,4 +437,4 @@ This approval does not constitute final acceptance of the integrated system.
 
 ---
 
-**MeasurementDevice – Group F | Module Documentation | RFDL | v1.1 | 2026-12-20**
+**MeasurementDevice – Group F | Module Documentation | RFDL | v1.2 | 2026-12-20**

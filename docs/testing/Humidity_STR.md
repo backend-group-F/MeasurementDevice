@@ -8,12 +8,12 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.1 |
+| **Version** | 1.2 |
 | **Date** | 2026-12-20 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Test Execution Dates** | 2026-12-10 and 2026-12-20 |
+| **Test Execution Dates** | 2026-12-10, 2026-12-18 and 2026-12-20 |
 | **Branch** | `docs/final-verification` |
-| **Status** | Local verification completed – Partial system verification |
+| **Status** | Functional and live integration verification completed within scope – Final acceptance pending |
 
 ### 2. Purpose
 
@@ -29,11 +29,9 @@ in the associated STC/STCR and RTM documents.
 
 ### 3. Testing Summary
 
-Initial local functional testing was performed manually using Postman
-on 2026-12-10.
+Initial local functional testing was performed manually using Postman on 2026-12-10.
 
-Additional integration testing was performed on 2026-12-20 using
-Postman, Google Chrome and the shared backend and dashboard.
+Additional integration, confirmation and regression testing was performed on 2026-12-20 using Postman, Google Chrome, Climate Relay and the shared backend and dashboard.
 
 Testing covered:
 
@@ -45,34 +43,35 @@ Testing covered:
 - Missing measurement handling.
 - Dashboard presentation and automatic refresh.
 - Connection failure handling and recovery.
-- Shared operation of three implemented measurement areas.
+- Live indoor humidity relay integration.
+- Simultaneous operation of three implemented measurement areas using actual sensor data.
 
-Confirmation and regression testing were performed following the
-implementation of defect corrections.
+Confirmation and regression testing were performed following the implementation of defect corrections on their respective development branches.
+
+Live integration testing was performed on the synchronized main branch at commit `20d624a`.
 
 Detailed execution results are documented in the STC/STCR.
-
 ### 4. Verification Results
 
 #### 4.1 Functional Requirements
 
 | **Status** | **Requirements** |
 |---|:---:|
-| PASS | 13 |
+| PASS | 14 |
 | PASS – Retested | 6 |
-| Partial | 1 |
+| Partial | 0 |
 | NOT RUN | 0 |
 | **Total** | **20** |
 
-According to the updated RTM, nineteen of the twenty functional
-requirements have been successfully verified in the tested local
-configurations.
+According to RTM v1.2, all twenty functional requirements have been successfully verified across the documented local and live integration configurations.
 
-Functional verification coverage is 95%.
+**Functional requirement verification: 100% (20/20).**
 
-Complete relay reception and retrieval verification remains outstanding.
+Complete indoor humidity relay reception, retrieval and dashboard presentation were verified on 2026-12-20.
 
-The latest corrections require peer review and post-merge verification.
+The results represent cumulative verification evidence across the tested implementation revisions.
+
+The latest corrections require peer review and post-merge verification before final acceptance can be established.
 
 #### 4.2 Requirements Traceability
 
@@ -110,18 +109,29 @@ not replace final regression testing after integration.
 
 | **Test Case** | **Description** | **Verdict** |
 |---|---|---|
-| **TC-20** | Relay integration | PARTIAL |
+| **TC-20** | Relay integration | PASS |
 | **TC-21** | Dashboard presentation | PASS |
 | **TC-22** | Automatic dashboard refresh | PASS |
 | **TC-23** | Missing measurement handling | PASS |
 | **TC-24** | Dashboard API failure handling | PASS – RETESTED |
 | **TC-25** | Shared system verification | PARTIAL |
 
-Controlled local integration testing demonstrated successful
-operation of indoor humidity, indoor temperature and outdoor
-temperature.
+Controlled local integration testing demonstrated successful operation of indoor humidity, indoor temperature and outdoor temperature.
 
-Complete system verification remains outstanding.
+Subsequent live integration testing on 2026-12-20 confirmed successful measurement reception, API retrieval and dashboard presentation using actual sensor data forwarded by Climate Relay.
+
+| **Measurement Area** | **Live Measurement** | **Verdict** |
+|---|---:|---|
+| Indoor humidity | 30% | PASS |
+| Indoor temperature | 23.5 °C | PASS |
+| Outdoor temperature | 4 °C | PASS |
+| Indoor pressure | Not available during testing | NOT RUN |
+
+All three implemented measurement areas operated successfully within the verified scope.
+
+Complete shared system verification remains outstanding because indoor pressure has not been verified and the latest corrections require post-merge verification.
+
+Detailed integration evidence is maintained in STC/STCR Sections 9.1 and 9.6.
 
 ### 5. Defect Summary
 
@@ -150,27 +160,28 @@ defect closure or final acceptance of the integrated system.
 
 | **Activity / Risk** | **Reference** | **Status** |
 |---|---|---|
-| Complete relay integration verification | **TC-20 / MD-25** | Partial |
+| Indoor humidity relay integration | **TC-20 / MD-25** | Completed |
 | Dashboard post-merge verification | **TC-21–24 / MD-15–18** | Pending |
 | Shared system verification | **TC-25 / MD-28** | Partial |
 | Repository write permissions | **MD-26** | Resolved |
-| Peer review of latest corrections | **MD-26 / MD-27** | Pending |
-| Final post-merge regression testing | **STC/STCR** | Pending |
+| Review of teammate pull request | **MD-27 / PR #4** | Completed retrospectively |
+| Timestamp ordering correction review | **MD-32 / PR #5** | Pending |
+| Dashboard error handling correction review | **MD-31 / PR #6** | Pending |
+| Final documentation review | **MD-22–24 / PR #7** | Pending |
+| Final post-merge regression testing | **STC/STCR / MD-28** | Pending |
 | Indoor pressure verification | **TC-25** | Not verified |
 
 #### 6.1 Testing Limitations
 
-- Measurement storage is maintained in memory and cleared when
-  the application restarts.
-- Performance and load testing were outside the defined scope.
+- Measurement storage is maintained in memory and cleared when the application restarts.
+- Performance, load and security testing were outside the verified scope.
 - Concurrent repository access was not independently stress-tested.
-- Dashboard failure handling was tested through HTTP 404 responses
-  and controlled API disconnection.
+- Dashboard failure handling was tested through HTTP 404 responses and controlled API disconnection.
 - Other HTTP error responses were not independently tested.
-- The latest corrections were verified in their respective local
-  branch configurations.
-- Complete relay-to-dashboard verification across all agreed
-  measurement areas remains outstanding.
+- The latest corrections were verified in their respective local branch configurations.
+- Live relay integration was verified on the shared main branch at commit `20d624a`.
+- Indoor pressure was not included in the completed integration verification.
+- Final verification against a single merged implementation revision remains outstanding.
 
 ### 7. Exit Criteria Assessment
 
@@ -182,42 +193,47 @@ defect closure or final acceptance of the integrated system.
 | Identified local defects corrected and retested. | Fulfilled |
 | Requirements mapped to verification evidence. | Fulfilled |
 | Relay and dashboard integration verified. | Partially Fulfilled |
-| All mandatory functional requirements verified. | Not Fulfilled |
+| All mandatory functional requirements verified. | Fulfilled across tested revisions |
 | Final integrated test results documented. | Partially Fulfilled |
 
-The exit criteria defined in the Software Test Plan have been
-partially satisfied.
+All twenty indoor humidity functional requirements have been successfully verified across the documented test configurations.
 
-The remaining criteria require completion of outstanding
-integration and post-merge verification activities.
+Indoor humidity relay and dashboard integration have been successfully verified. Shared integration testing also confirmed successful operation of indoor temperature and outdoor temperature.
+
+The overall exit criteria defined in the Software Test Plan remain partially satisfied.
+
+Final completion requires peer review, merging of the latest corrections and post-merge verification.
+
+Complete group-wide system acceptance also requires verification of indoor pressure.
 
 ### 8. Conclusion
 
-The indoor humidity module has successfully completed its initial
-local functional verification and subsequent controlled integration
-testing.
+The indoor humidity module has successfully completed its planned functional, confirmation, regression and live relay integration testing within the verified scope.
 
-The API accepts valid measurements, rejects tested invalid input,
-preserves valid measurement data and handles empty storage according
-to the defined requirements.
+The API accepts valid measurements, rejects tested invalid input, preserves valid measurement data and handles empty storage according to the defined requirements.
 
-The chronological ordering correction ensures that older measurements
-do not replace newer stored measurements.
+The chronological ordering correction was successfully verified locally, confirming that older or equally timestamped measurements do not replace newer or previously stored measurements.
 
-The dashboard successfully displayed measurements from three
-implemented measurement areas during controlled local testing.
+Live integration testing performed on 2026-12-20 confirmed successful communication between Climate Relay, the shared backend and the dashboard for three implemented measurement areas.
 
-Missing measurements, connection failures and subsequent recovery
-were verified in the tested dashboard configuration.
+Missing measurements, connection failures and subsequent recovery were successfully verified in the dashboard correction branch.
 
-All three identified defects have implemented corrections and
-documented local verification results.
+The consolidated verification results are:
 
-Based on the available evidence, the indoor humidity module is
-considered ready for final peer review and post-merge verification.
+| **Metric** | **Result** |
+|---|---|
+| Requirements traceability | 43/43 (100%) |
+| Functional requirements verified across tested revisions | 20/20 (100%) |
+| Regression tests passed | 19/19 |
+| Defects corrected and locally verified | 3/3 |
+| Indoor humidity relay integration | PASS |
+| Live measurement areas verified | 3/4 |
+| Shared system verification | PARTIAL |
+| Final system acceptance | Pending |
 
-Final system acceptance remains dependent on the completion of
-outstanding integration activities and examination requirements.
+Based on the documented evidence, the indoor humidity module is considered ready for final peer review and post-merge verification.
+
+Final system acceptance remains dependent on the completion of outstanding integration activities and examination requirements.
 
 ### 9. References
 
@@ -231,15 +247,25 @@ outstanding integration activities and examination requirements.
 - [Jira – Indoor Humidity Monitoring](https://yh-team-otcu20z5.atlassian.net/browse/MD-1)
 - [Jira – BUG-001](https://yh-team-otcu20z5.atlassian.net/browse/MD-30)
 - [GitHub – MeasurementDevice Repository](https://github.com/backend-group-F/MeasurementDevice)
+- [Jira – Climate Relay Integration (MD-25)](https://yh-team-otcu20z5.atlassian.net/browse/MD-25)
+- [Jira – Peer Review (MD-27)](https://yh-team-otcu20z5.atlassian.net/browse/MD-27)
+- [Jira – Integrated System Verification (MD-28)](https://yh-team-otcu20z5.atlassian.net/browse/MD-28)
+- [Jira – BUG-002 (MD-31)](https://yh-team-otcu20z5.atlassian.net/browse/MD-31)
+- [Jira – BUG-003 (MD-32)](https://yh-team-otcu20z5.atlassian.net/browse/MD-32)
+- [GitHub – Retrospective Peer Review, PR #4](https://github.com/backend-group-F/MeasurementDevice/pull/4)
+- [GitHub – Timestamp Ordering Correction, PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5)
+- [GitHub – Dashboard Error Handling Correction, PR #6](https://github.com/backend-group-F/MeasurementDevice/pull/6)
+- [GitHub – Final Verification Documentation, PR #7](https://github.com/backend-group-F/MeasurementDevice/pull/7)
 
 ### 10. Approval and Sign-Off
 
-The author confirms that this report accurately summarizes the
-documented verification results, identified defects and known
-outstanding activities.
+The author confirms that this report accurately summarizes the documented verification results, identified defects, integration evidence and known outstanding activities.
 
-This approval covers the documented local verification results
-and does not constitute final system acceptance.
+This approval covers the completed functional, confirmation, regression and live integration testing within the documented scope and tested implementation revisions.
+
+Outstanding peer reviews, indoor pressure integration and final post-merge verification are excluded from this approval.
+
+This approval does not constitute final system acceptance.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
@@ -248,4 +274,4 @@ and does not constitute final system acceptance.
 
 ---
 
-**MeasurementDevice – Group F | STR | RFDL | v1.1 | 2026-12-20**
+**MeasurementDevice – Group F | STR | RFDL | v1.2 | 2026-12-20**

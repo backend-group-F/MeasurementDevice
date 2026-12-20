@@ -141,9 +141,11 @@ presented as reliable measurement data.
 
 **Status:** In Progress.
 
-The backend implementation, local functional verification and controlled dashboard integration testing have been completed.
+The backend implementation, local functional verification, controlled dashboard integration testing and live indoor humidity relay integration have been completed.
 
-Complete relay integration verification, peer review and post-merge verification of the latest corrections remain outstanding.
+Live integration of the three implemented measurement areas was successfully verified on 2026-12-20.
+
+Peer review of the latest corrections, indoor pressure integration and final post-merge verification remain outstanding.
 
 
 ### 3. User Stories and Acceptance Criteria
@@ -187,7 +189,9 @@ FR-IH-12, FR-IH-17, FR-IH-18, FR-IH-19, FR-IH-20.
 
 **Verification Status:** Local functional, confirmation and regression testing completed.
 
-**Outstanding:** Complete relay integration verification.
+**Integration Status:** Live Climate Relay measurement reception and API retrieval successfully verified on 2026-12-20.
+
+**Outstanding:** Final post-merge verification.
 
 
 #### 3.2 US-IH-02 – Measurement Retrieval
@@ -305,8 +309,7 @@ of 30 seconds.
 
 **Implementation Status:** Implemented.
 
-**Verification Status:** Controlled local dashboard integration
-testing performed.
+**Verification Status:** Controlled local dashboard integration testing and live relay-to-dashboard verification successfully completed on 2026-12-20 for all three implemented measurement areas.
 
 **Outstanding:** Final post-merge verification.
 
@@ -380,11 +383,11 @@ adapted to the workflow agreed by the group in Jira.
 | Version control | Local and remote |
 | Formal test documentation | Updated; review pending |
 | Jira planning | Established; status review pending |
-| Relay integration | Partial verification |
-| Dashboard integration | Locally verified |
+| Relay integration | Successfully verified |
+| Dashboard integration | Controlled and live integration verified |
 | Pull requests | Created |
-| Peer review | Pending verification |
-| Integrated system verification | Partially completed |
+| Peer review | Retrospective review of PR #4 completed; latest corrections awaiting peer review |
+| Integrated system verification | Three implemented measurement areas verified; indoor pressure and final post-merge verification outstanding |
 | Examination presentation | Pending |
 
 Repository write access has been established.
@@ -463,5 +466,5 @@ Section 5 – Planning and Agile Ways of Working.
 
 
 Documented: 2026-12-11.
-Updated: 2026-12-20 (v1.1).
+Updated: 2026-12-20 (v1.2).
 *//RFDL*

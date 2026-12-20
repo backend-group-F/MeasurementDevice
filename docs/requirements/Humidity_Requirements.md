@@ -137,7 +137,9 @@ The following is an example of a valid indoor humidity measurement used during l
 | **`unit`** | Unit of measurement. |
 | **`timestamp`** | Date and time of the measurement, including timezone information. |
 
-The actual relay payload still needs to be verified. The example above is local test data, not evidence of a measurement received from the relay.
+The example above represents controlled local test data.
+
+Compatibility with actual Climate Relay measurements was successfully verified on 2026-12-20 through measurement reception, API retrieval and dashboard presentation.
 
 
 #### 3.2 Additional Validation Rules
@@ -151,7 +153,9 @@ The following derived requirements were selected during implementation to mainta
 | **FR-IH-19** | The API shall reject measurement values represented as JSON strings rather than JSON numbers. | Derived from FR-IH-04 and Exam §1 |
 | **FR-IH-20** | The API shall reject malformed JSON and missing request bodies without causing an internal server error. | Derived from FR-IH-11 |
 
-The type and location values are based on the current module design and remain subject to relay compatibility verification. Strict rejection of numerical strings was implemented after a weakness was discovered during local testing (BUG-001).
+The measurement type `humidity` and location `inside` were successfully verified against actual Climate Relay data on 2026-12-20.
+
+Strict rejection of numerical strings was implemented after a weakness was discovered during local testing (BUG-001).
 
 
 ### 4. Technical Requirements
@@ -278,7 +282,7 @@ The following decisions describe the scope of the current implementation:
 
 The following verification activities remain outstanding:
 
-- Complete relay-to-API and relay-to-dashboard verification.
+- Final post-merge verification of the previously verified relay-to-API and relay-to-dashboard integration.
 - Peer review and post-merge verification of the latest corrections.
 - Complete shared system verification.
 - Confirmation of the final group scope concerning indoor pressure.
@@ -385,5 +389,5 @@ introduce additional examination requirements.
 
 
 Documented: 2026-12-11.
-Updated: 2026-12-20 (v1.1).
+Updated: 2026-12-20 (v1.2).
 *//RFDL*

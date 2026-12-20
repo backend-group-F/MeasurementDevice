@@ -8,11 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.1 |
+| **Version** | 1.2 |
 | **Date** | 2026-12-20 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Test Execution Dates** | 2026-12-10 and 2026-12-20 |
-| **Status** | Functional testing completed – Partial system verification |
+| **Test Execution Dates** | 2026-12-10, 2026-12-18 and 2026-12-20 |
+| **Status** | Functional testing and three-module integration verified – Final post-merge verification pending |
 | **Jira Reference** | [MD-22 – Formal QA Documentation](https://yh-team-otcu20z5.atlassian.net/browse/MD-22) |
 
 ### 2. Purpose
@@ -50,16 +50,23 @@ The environment represents the locally tested configuration before integration w
 | **Test Execution Date** | 2026-12-20 |
 | **Operating System** | Windows |
 | **Framework** | ASP.NET Core / .NET 11 |
-| **Test Tools** | Postman and Google Chrome |
+| **Test Tools** | Postman, Google Chrome and Climate Relay |
 | **Base URL** | `https://localhost:8001` |
 | **Dashboard Refresh Interval** | 30 seconds |
 | **Storage** | In-memory repository |
+| **Shared Integration Branch** | `main` |
+| **Shared Integration Commit** | `20d624a` |
 | **Timestamp Ordering Correction** | `e2ff6fd` |
 | **Dashboard Error Handling Correction** | `c920938` |
 
-Verification was performed using the shared backend and the respective correction branches.
+Verification was performed using two distinct configurations:
 
-Successful local verification does not establish that the correction branches have been peer-reviewed and merged into the main branch.
+- Local confirmation and regression testing on the respective correction branches.
+- Live relay integration and shared system verification on the main branch.
+
+The main branch was synchronized with the remote repository before integration testing. The application was successfully built and started using the shared HTTPS configuration.
+
+Successful integration testing on the main branch does not establish that the separately submitted corrections have been peer-reviewed, merged or verified after merging.
 
 ### 4. Test Design
 
@@ -136,7 +143,7 @@ The timestamp may vary between executions. Returned timestamps are compared acco
 4. Submit a GET request to the same endpoint.
 5. Verify that the retrieved measurement corresponds to the accepted data.
 
-**Expected result:** POST returns HTTP 200. GET returns HTTP 200 and the accepted measurement.
+**Expected result:** POST returns HTTP 200. GET returns HTTP 200 and the accepted measurement when storage is empty or the submitted timestamp is newer than the stored timestamp. Historical executions retain the expected behaviour applicable to the tested implementation revision.
 
 #### 5.4 Procedure B – Invalid Measurement
 
@@ -479,14 +486,47 @@ Integration testing was performed using the shared backend and dashboard. Additi
 | **Field** | **Information** |
 |---|---|
 | **Test Case ID** | TC-20 |
-| **Purpose** | Verify reception of actual indoor humidity data. |
-| **Preconditions** | Backend and supplied relay application running with compatible configuration. |
-| **Test Data** | Actual indoor humidity measurement forwarded by the relay. |
-| **Procedure** | Configure the relay endpoint, receive a measurement and retrieve it through GET. |
-| **Expected Result** | Measurement accepted and retrieved with correct value, unit and timestamp. |
-| **Actual Result** | On 2026-12-18, the relay forwarded a humidity measurement of 29.0% from device `inside-humi-dht11` with timestamp `2026-12-18T16:06:20+01:00`. The API returned HTTP 200. |
-| **Verdict** | PARTIAL – Relay reception confirmed; complete retrieval verification requires supporting evidence. |
+| **Purpose** | Verify reception, storage, retrieval and presentation of actual indoor humidity data. |
+| **Preconditions** | Shared backend, dashboard and supplied Climate Relay application running with compatible configuration. |
+| **Test Data** | Actual indoor humidity measurements forwarded by the relay. |
+| **Procedure** | Configure the relay endpoint, receive a measurement, verify the POST response, retrieve the measurement through GET and compare it with the dashboard presentation. |
+| **Expected Result** | Measurement accepted, retrieved and displayed with the correct value, unit, timestamp and measurement metadata. |
+| **Initial Execution** | On 2026-12-18, the relay forwarded a humidity measurement of 29.0% from device `inside-humi-dht11` with timestamp `2026-12-18T16:06:20+01:00`. The API returned HTTP 200. |
+| **Initial Verdict** | PARTIAL – Complete retrieval verification was not recorded. |
+| **Final Execution Date** | 2026-12-20 |
+| **Branch** | `main` |
+| **Commit** | `20d624a` |
+| **Verdict** | **PASS** |
 | **Jira Reference** | MD-25 |
+
+**Verified relay command:**
+
+`.\ClimateRelay.exe -type inside-humidity -url https://localhost:8001/api/measurements/indoor/humidity`
+
+**Recorded measurement:**
+
+| **Field** | **Actual Value** |
+|---|---|
+| **deviceId** | `inside-humi-dht11` |
+| **type** | `humidity` |
+| **location** | `inside` |
+| **value** | 30 |
+| **unit** | `%` |
+| **timestamp** | `2026-12-20T11:45:23+01:00` |
+
+**Execution results:**
+
+| **Verification Step** | **Actual Result** | **Verdict** |
+|---|---|---|
+| Relay measurement reception | Actual humidity measurement received. | **PASS** |
+| Measurement forwarding | API returned HTTP 200. | **PASS** |
+| Measurement retrieval | GET returned HTTP 200 with all six measurement fields matching the relay payload. | **PASS** |
+| Dashboard presentation | Dashboard displayed 30% with correct metadata and Connected status. | **PASS** |
+| Automatic measurement update | Subsequent measurement with timestamp `2026-12-20T11:48:23+01:00` was retrieved and displayed. | **PASS** |
+
+The complete indoor humidity data flow from Climate Relay through the backend API and repository to the dashboard was successfully verified.
+
+The initial partial result is retained to preserve the execution history.
 
 #### 9.2 Dashboard Presentation
 
@@ -558,37 +598,84 @@ Post-merge verification remains pending.
 | **Field** | **Information** |
 |---|---|
 | **Test Case ID** | TC-25 |
-| **Purpose** | Verify the complete shared climate measurement system. |
-| **Preconditions** | Group modules and shared dashboard integrated. |
-| **Test Data** | Indoor humidity 55.5%, indoor temperature 21.5 °C and outdoor temperature -5.5 °C. |
-| **Procedure** | Submit controlled measurements and verify dashboard presentation, automatic updates, connection failure handling and recovery. |
-| **Expected Result** | All agreed measurement areas operate together according to the examination requirements. |
-| **Actual Result** | All three implemented measurement areas displayed correct measurements and metadata. Automatic refresh, connection failure handling and recovery were verified. |
+| **Purpose** | Verify that the implemented measurement modules operate together within the shared climate measurement system. |
+| **Preconditions** | Shared backend, dashboard and Climate Relay applications running. |
+| **Expected Result** | All implemented measurement areas receive, store, retrieve and display valid measurements independently. |
 | **Execution Date** | 2026-12-20 |
-| **Verdict** | PARTIAL |
+| **Branch** | `main` |
+| **Commit** | `20d624a` |
+| **Verdict** | PARTIAL – Three implemented measurement areas successfully verified. |
 | **Jira Reference** | MD-28 |
 
-The three implemented measurement areas operated together successfully during controlled local testing.
+##### Controlled Integration Testing
 
-Indoor pressure remains unverified. Complete relay-to-dashboard verification for all agreed measurement areas and final post-merge verification remain outstanding.
+Controlled measurements were submitted through Postman to verify simultaneous operation of the three implemented measurement modules.
 
-### 10. Execution Summary
+| **Measurement Area** | **Test Value** | **Verdict** |
+|---|---:|---|
+| Indoor humidity | 55.5% | **PASS** |
+| Indoor temperature | 21.5 °C | **PASS** |
+| Outdoor temperature | -5.5 °C | **PASS** |
 
-| **Test Activity** | **Status** |
+Dashboard presentation, automatic refresh, connection failure handling and recovery were verified on the dashboard correction branch.
+
+##### Live Relay Integration Testing
+
+Additional integration testing was performed on the synchronized main branch using actual sensor measurements forwarded by Climate Relay.
+
+| **Measurement Area** | **Device ID** | **Retrieved Value** | **HTTP GET Status** | **Verdict** |
+|---|---|---:|---|---|
+| Outdoor temperature | `outside-temp-ds18b20` | 4 °C | 200 | **PASS** |
+| Indoor temperature | `inside-temp-bmp180` | 23.5 °C | 200 | **PASS** |
+| Indoor humidity | `inside-humi-dht11` | 30% | 200 | **PASS** |
+
+**Recorded measurement timestamps:**
+
+| **Measurement Area** | **Timestamp** |
 |---|---|
-| **Local Functional Testing** | Completed |
-| **Boundary Value Testing** | Completed |
-| **Negative Input Testing** | Completed |
-| **Data Preservation Verification** | Passed locally |
-| **Identified Defects** | 3 |
-| **Implemented Corrections** | 3 |
-| **Confirmation Testing** | Expected corrected behaviour verified locally |
-| **Regression Testing** | 19 passed across three correction activities |
-| **Relay Integration** | Partially verified |
-| **Dashboard Integration** | Passed for three implemented measurement areas |
-| **Shared System Verification** | Partially completed |
-| **Peer Review of Latest Corrections** | Pending |
-| **Post-Merge Verification** | Pending |
+| Outdoor temperature | `2026-12-20T11:50:27+01:00` |
+| Indoor temperature | `2026-12-20T11:51:09+01:00` |
+| Indoor humidity | `2026-12-20T11:48:23+01:00` |
+
+All three implemented measurement areas successfully received and exposed actual sensor measurements through the shared backend.
+
+Dashboard integration was also verified during live relay testing.
+
+##### Integration Conclusion
+
+The three implemented measurement modules operated successfully within the shared system during controlled and live integration testing.
+
+The overall test case retains a PARTIAL verdict because indoor pressure remains unverified and the latest timestamp ordering and dashboard error handling corrections require post-merge verification.
+
+The partial verdict reflects the outstanding system scope rather than a failure of the three verified measurement modules.
+
+### 10. Test Execution Summary
+
+Functional testing, confirmation testing, regression testing and live integration testing were performed to verify the indoor humidity module and its integration within the shared climate measurement system.
+
+| **Verification Area** | **Result** |
+|---|---|
+| Functional requirements verified across tested revisions | 20/20 |
+| Functional requirement verification | 100% |
+| Regression testing | 19/19 passed |
+| Identified defects | 3 |
+| Locally corrected defects | 3 |
+| Indoor humidity relay integration | PASS |
+| Dashboard presentation and refresh | PASS |
+| Dashboard error handling | Locally verified |
+| Shared system integration | PARTIAL |
+| Peer review of teammate contribution | Completed retrospectively |
+| Final post-merge verification | Pending |
+
+Live integration testing performed on 2026-12-20 confirmed successful communication between Climate Relay, the shared backend and the dashboard for indoor humidity, indoor temperature and outdoor temperature.
+
+The indoor humidity measurement was successfully received, stored, retrieved through the API and displayed on the dashboard.
+
+All three identified defects were corrected and verified locally through confirmation and regression testing.
+
+The overall system verification remains partial because indoor pressure has not been verified and the latest corrective changes require peer review and post-merge verification.
+
+The indoor humidity module has successfully completed its planned functional and live relay integration testing within the verified scope.
 
 #### 10.1 Defect Summary
 
@@ -602,20 +689,39 @@ All three identified defects have implemented corrections and successful local v
 
 This conclusion applies to the tested configurations and scenarios. It does not establish that the latest corrections have been merged or that the complete shared climate measurement system has been fully verified.
 
-### 11. Limitations and Outstanding Activities
+### 11. Limitations and Outstanding Verification
 
-- Test results are documented retrospectively from recorded execution outcomes.
-- Original failed executions are retained to preserve defect traceability.
-- Response times are not used as acceptance criteria because performance testing was outside the defined scope.
-- In-memory storage is cleared when the application restarts.
-- Repository write access has been established.
-- The latest corrections have been submitted through separate pull requests.
-- Peer review and post-merge verification of the latest corrections remain outstanding.
-- Concurrent repository access was addressed in the implementation but was not independently stress-tested.
-- Dashboard error handling was verified through HTTP 404 responses and controlled API disconnection. Other HTTP error codes were not independently tested.
-- Indoor pressure was excluded from the dashboard correction and remains unverified.
-- Complete relay-to-dashboard verification across all agreed measurement areas remains outstanding.
-- Final presentation and shared system verification require group coordination.
+#### 11.1 Testing Limitations
+
+- Initial functional testing was performed before the formal test documentation was completed. Actual execution dates and original results have been retained.
+- Original failed test results were preserved to maintain traceability between defect identification, correction and confirmation testing.
+- Measurement storage is in-memory. Stored measurements are lost when the backend restarts.
+- Performance, load, security and concurrent access stress testing were outside the verified scope.
+- Dashboard error handling verification covered missing measurements and connection failures. Other unsuccessful HTTP responses were not independently tested.
+- Corrective changes were verified locally on their respective development branches.
+
+#### 11.2 Outstanding Verification
+
+| **Verification Area** | **Status** |
+|---|---|
+| Indoor humidity functional testing | Completed |
+| Indoor humidity live relay integration | Completed |
+| Shared integration of three implemented modules | Completed within verified scope |
+| Review of teammate pull request | Completed retrospectively |
+| Timestamp ordering correction | Pending peer review and post-merge verification |
+| Dashboard error handling correction | Pending peer review and post-merge verification |
+| Indoor pressure integration | Not verified |
+| Final system acceptance | Pending |
+
+#### 11.3 Scope Clarification
+
+Live relay integration testing performed on 2026-12-20 confirmed successful operation of indoor humidity, indoor temperature and outdoor temperature on the shared main branch.
+
+Indoor pressure remains outside the author's assigned implementation responsibility and was not included in the completed integration verification.
+
+The remaining verification activities do not invalidate the successful test results recorded within the verified scope.
+
+Final system acceptance remains dependent on the outstanding peer review, integration and post-merge verification activities.
 
 ### 12. References
 
@@ -631,14 +737,22 @@ This conclusion applies to the tested configurations and scenarios. It does not 
 - [Jira – BUG-003: Measurement Timestamp Ordering](https://yh-team-otcu20z5.atlassian.net/browse/MD-32)
 - [GitHub – Timestamp Ordering Correction, PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5)
 - [GitHub – MeasurementDevice Repository](https://github.com/backend-group-F/MeasurementDevice)
+- [Jira – Climate Relay Integration (MD-25)](https://yh-team-otcu20z5.atlassian.net/browse/MD-25)
+- [Jira – Peer Review (MD-27)](https://yh-team-otcu20z5.atlassian.net/browse/MD-27)
+- [Jira – Integrated System Verification (MD-28)](https://yh-team-otcu20z5.atlassian.net/browse/MD-28)
+- [GitHub – Retrospective Peer Review, PR #4](https://github.com/backend-group-F/MeasurementDevice/pull/4)
+- [GitHub – Dashboard Error Handling Correction, PR #6](https://github.com/backend-group-F/MeasurementDevice/pull/6)
+- [Climate Relay – Nackademin](https://github.com/avanoria-nackademin-kvalit/backend-for-testdevelopers/tree/main/climate-relay)
 
 ### 13. Approval and Sign-Off
 
 By signing this document, the responsible tester confirms that the recorded test results accurately reflect the performed verification activities.
 
-The approval covers completed functional testing, confirmation testing, regression testing and the documented local integration verification.
+The approval covers completed functional testing, confirmation testing, regression testing, live indoor humidity relay integration and shared integration verification of the three implemented measurement modules.
 
-Pending peer reviews, unexecuted test conditions and final post-merge verification are excluded from this approval.
+The approval applies exclusively to the documented test environments, implementation revisions and verified scenarios.
+
+Pending peer reviews of the latest corrections, indoor pressure integration and final post-merge verification are excluded from this approval.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
@@ -647,4 +761,4 @@ Pending peer reviews, unexecuted test conditions and final post-merge verificati
 
 ---
 
-**MeasurementDevice – Group F | STC/STCR | RFDL | v1.1 | 2026-12-20**
+**MeasurementDevice – Group F | STC/STCR | RFDL | v1.2 | 2026-12-20**

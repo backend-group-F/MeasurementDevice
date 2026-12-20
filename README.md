@@ -255,6 +255,11 @@ Indoor Temperature:
 .\ClimateRelay.exe -type inside-temp -url https://localhost:8001/api/measurements/inside/temperature
 ```
 
+Indoor Humidity:
+
+```powershell
+.\ClimateRelay.exe -type inside-humidity -url https://localhost:8001/api/measurements/indoor/humidity
+```
 Each measurement area can use a separate Climate Relay process running in its own terminal window.
 
 The relay must be configured with the measurement type and corresponding API POST endpoint.
@@ -294,7 +299,9 @@ Verification activities include:
 
 Three defects were identified, corrected and verified locally, with 19 associated regression test cases passed.
 
-Complete relay-to-dashboard verification, peer review and post-merge verification remain outstanding.
+Live relay-to-dashboard verification was successfully completed on 2026-12-20 for indoor humidity, indoor temperature and outdoor temperature.
+
+Peer review of the latest corrections, indoor pressure integration and final post-merge verification remain outstanding.
 
 Detailed results are available in the [Indoor Humidity Test Summary Report](docs/testing/Humidity_STR.md).
 
@@ -342,7 +349,6 @@ Individual AI usage disclosures are to be provided or confirmed by the respectiv
 - Persistent measurement history is not maintained.
 - Dashboard measurements are refreshed at 30-second intervals.
 - Indoor pressure implementation and integration status remain to be confirmed.
-- Complete indoor humidity relay-to-dashboard verification remains outstanding.
 - The latest indoor humidity and dashboard corrections remain subject to peer review and post-merge verification.
 - Final shared system verification remains outstanding.
 
