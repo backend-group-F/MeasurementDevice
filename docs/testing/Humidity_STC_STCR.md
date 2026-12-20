@@ -8,12 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.0 |
-| **Date** | 2026-12-11 |
+| **Version** | 1.1 |
+| **Date** | 2026-12-20 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Test Execution Date** | 2026-12-10 |
-| **Branch** | `feature/indoor-humidity` |
-| **Status** | Local testing completed – Integration pending |
+| **Test Execution Dates** | 2026-12-10 and 2026-12-20 |
+| **Status** | Functional testing completed – Partial system verification |
 | **Jira Reference** | [MD-22 – Formal QA Documentation](https://yh-team-otcu20z5.atlassian.net/browse/MD-22) |
 
 ### 2. Purpose
@@ -24,7 +23,9 @@ Testing verifies the functional requirements and acceptance criteria associated 
 
 Initial local functional testing was performed on 2026-12-10 using Postman. The results are documented retrospectively on 2026-12-11.
 
-Pending integration tests are included separately and must not be interpreted as completed verification.
+Additional integration, confirmation and regression testing was performed on 2026-12-20 using the shared backend and dashboard.
+
+The original local execution results are retained to preserve the test history. Subsequent verification results are documented separately, distinguishing completed testing from outstanding integration activities.
 
 ### 3. Test Environment
 
@@ -41,6 +42,24 @@ Pending integration tests are included separately and must not be interpreted as
 | **Correction Commit** | `795711d` |
 
 The environment represents the locally tested configuration before integration with the shared backend.
+
+#### 3.1 Integrated Test Environment
+
+| **Component** | **Configuration** |
+|---|---|
+| **Test Execution Date** | 2026-12-20 |
+| **Operating System** | Windows |
+| **Framework** | ASP.NET Core / .NET 11 |
+| **Test Tools** | Postman and Google Chrome |
+| **Base URL** | `https://localhost:8001` |
+| **Dashboard Refresh Interval** | 30 seconds |
+| **Storage** | In-memory repository |
+| **Timestamp Ordering Correction** | `e2ff6fd` |
+| **Dashboard Error Handling Correction** | `c920938` |
+
+Verification was performed using the shared backend and the respective correction branches.
+
+Successful local verification does not establish that the correction branches have been peer-reviewed and merged into the main branch.
 
 ### 4. Test Design
 
@@ -312,6 +331,78 @@ Missing device ID and missing measurement value are covered by TC-12C and TC-08 
 
 The original TC-14B failure remains documented in Section 6.6.
 
+#### 7.3 BUG-002 – Dashboard Error Handling
+
+| **Field** | **Information** |
+|---|---|
+| **Defect ID** | BUG-002 |
+| **Jira Reference** | [MD-31](https://yh-team-otcu20z5.atlassian.net/browse/MD-31) |
+| **Associated Test Case** | TC-24 |
+| **Correction Date** | 2026-12-20 |
+| **Correction Commit** | `c920938` |
+| **Branch** | `fix/dashboard-error-handling` |
+| **Root Cause** | Unsuccessful API requests were handled identically, regardless of the cause of failure. Previously displayed measurements were not cleared. |
+| **Correction** | Added shared error handling to distinguish missing measurements from connection failures and clear outdated measurement information. |
+
+**Preconditions:**
+
+- Shared backend and dashboard running locally.
+- All three implemented measurement areas contain valid measurements.
+- Automatic dashboard refresh enabled.
+- Relay application stopped.
+
+**Baseline measurements:**
+
+| **Measurement Area** | **Value** |
+|---|---:|
+| Indoor humidity | 55.5% |
+| Indoor temperature | 21.5 °C |
+| Outdoor temperature | -5.5 °C |
+
+| **Step** | **Expected Result** | **Actual Result** |
+|---|---|---|
+| Verify initial dashboard state. | All three measurements displayed correctly. | All three measurements displayed with Connected status. |
+| Stop the backend application. | API becomes unavailable. | Backend stopped successfully. |
+| Wait for automatic refresh. | Dashboard detects connection failure. | Connection error displayed within 30 seconds. |
+| Inspect measurement values. | Previously displayed values cleared. | All three measurement values cleared. |
+| Inspect measurement metadata. | Previously displayed metadata cleared. | Device ID, type, location and timestamp replaced with placeholders. |
+
+**Confirmation Test Verdict:** PASS.
+
+**Defect Status:** Corrected and verified locally. Peer review and post-merge verification pending.
+
+#### 7.4 BUG-003 – Measurement Timestamp Ordering
+
+| **Field** | **Information** |
+|---|---|
+| **Defect ID** | BUG-003 |
+| **Jira Reference** | [MD-32](https://yh-team-otcu20z5.atlassian.net/browse/MD-32) |
+| **Associated Requirement** | FR-IH-10 |
+| **Correction Date** | 2026-12-20 |
+| **Correction Commit** | `e2ff6fd` |
+| **Branch** | `fix/indoor-humidity-timestamp-ordering` |
+| **Pull Request** | [PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5) |
+| **Root Cause** | The repository replaced the stored measurement without comparing timestamps. |
+| **Correction** | Added chronological timestamp comparison and synchronized repository access. |
+
+**Precondition:** A valid indoor humidity measurement of 55.5% is stored.
+
+**Baseline timestamp:** `2026-12-20 08:00 +01:00`.
+
+**Test data:** Valid humidity measurement of 40.5% with timestamp `2026-12-20 07:30 +01:00`.
+
+| **Step** | **Expected Result** | **Actual Result** |
+|---|---|---|
+| Retrieve baseline measurement. | GET 200; value 55.5%. | GET 200; value 55.5%. |
+| Submit older measurement. | Valid request accepted without replacing the latest measurement. | Older measurement submitted; POST status not independently recorded. |
+| Retrieve latest measurement. | GET 200; original value and timestamp preserved. | GET 200; 55.5% at 08:00 +01:00 preserved. |
+
+**Confirmation Test Verdict:** PASS for chronological data preservation.
+
+**Defect Status:** Corrected and verified locally. Peer review and post-merge verification pending.
+
+Measurements with identical timestamps preserve the existing measurement. This is a technical design decision rather than an explicitly stated examination requirement.
+
 ### 8. Regression Testing
 
 Regression testing was performed following the correction of BUG-001 to verify that strict JSON number handling did not negatively affect related measurement validation functionality.
@@ -326,9 +417,62 @@ Regression testing was performed following the correction of BUG-001 to verify t
 
 All five regression tests passed locally.
 
-### 9. Pending Integration Test Cases
+#### 8.1 Regression Testing – BUG-002
 
-The following test cases are planned but have not yet been executed.
+Regression testing was performed on 2026-12-20 to verify that the dashboard correction did not negatively affect existing measurement presentation and automatic refresh functionality.
+
+| **ID** | **Test Case / Purpose** | **Expected Result** | **Actual Result** | **Verdict** |
+|---|---|---|---|---|
+| **RT-06** | Verify missing measurement handling. | Waiting for sensor data; no measurement displayed. | All three implemented cards displayed the expected waiting status and placeholders. | **PASS** |
+| **RT-07** | Verify indoor humidity presentation. | Display 55.5% with correct metadata. | Correct value, metadata and Connected status displayed. | **PASS** |
+| **RT-08** | Verify outdoor temperature presentation. | Display -5.5 °C with correct metadata. | Correct negative temperature, metadata and Connected status displayed. | **PASS** |
+| **RT-09** | Verify indoor temperature presentation. | Display 21.5 °C with correct metadata. | Correct value, metadata and Connected status displayed. | **PASS** |
+| **RT-10** | Verify automatic dashboard refresh. | Measurements update without manual intervention. | Measurements updated automatically. | **PASS** |
+| **RT-11** | Verify recovery after backend restart. | Connection error changes to Waiting for sensor data. | All three implemented cards recovered to the expected waiting status. | **PASS** |
+| **RT-12** | Verify recovery after receiving new data. | Display 67.5% and Connected status. | Correct humidity measurement and metadata displayed. | **PASS** |
+| **RT-13** | Verify unaffected dashboard components. | Existing layout and indoor pressure placeholder remain unchanged. | No unintended visual or functional changes observed. | **PASS** |
+
+All eight regression tests passed for the observed dashboard behaviour.
+
+#### 8.2 Regression Testing – BUG-003
+
+Regression testing was performed on 2026-12-20 to verify that chronological timestamp comparison did not negatively affect existing indoor humidity storage, retrieval and validation functionality.
+
+All timestamps below refer to 2026-12-20.
+
+| Test ID | Test objective | Expected result | Actual result | Verdict |
+|---|---|---|---|---|
+| **RT-14** | Empty repository | GET returns HTTP 404. | GET returned HTTP 404 with the expected missing measurement message. | PASS |
+| **RT-15** | Initial valid measurement | POST returns HTTP 200 and GET retrieves 55.5%. | POST returned HTTP 200 and GET returned HTTP 200 with all submitted fields. | PASS |
+| **RT-16** | Newer valid measurement | POST returns HTTP 200 and GET retrieves 65.5%. | POST returned HTTP 200 and GET returned 65.5% with the timestamp 08:15:00+01:00. | PASS |
+| **RT-17** | Timezone-aware ordering | An older chronological measurement does not replace the stored measurement. | POST returned HTTP 200. GET returned the previously stored 65.5% measurement. | PASS |
+| **RT-18** | Invalid newer measurement | POST returns HTTP 400 and preserves the stored measurement. | POST returned HTTP 400 with the expected humidity range error. GET returned 65.5%. | PASS |
+| **RT-19** | Identical timestamp | POST returns HTTP 200 without replacing the stored measurement. | POST returned HTTP 200. GET returned the previously stored 65.5% measurement. | PASS |
+
+All six regression tests were re-executed on 2026-12-20 against commit `e2ff6fd` using Postman and the local API at `https://localhost:8001`.
+
+HTTP response statuses and retrieved measurement data were verified using screenshots. Previously unrecorded POST statuses were verified through repeat submissions.
+
+The separate confirmation test for BUG-003 also passed. Repeated execution did not increase the number of unique regression test cases.
+
+Peer review and post-merge verification remain outstanding.
+
+#### 8.3 Regression Testing Summary
+
+| **Defect** | **Executed Tests** | **Passed** | **Failed** |
+|---|:---:|:---:|:---:|
+| **BUG-001** | 5 | 5 | 0 |
+| **BUG-002** | 8 | 8 | 0 |
+| **BUG-003** | 6 | 6 | 0 |
+| **Total** | **19** | **19** | **0** |
+
+The results represent targeted regression testing of the corrected functionality and do not constitute a complete re-execution of the original functional test suite.
+
+Post-merge verification remains outstanding.
+
+### 9. Integration Test Cases and Execution Results
+
+Integration testing was performed using the shared backend and dashboard. Additional confirmation and regression testing was performed on 2026-12-20 using the respective correction branches.
 
 #### 9.1 Relay Integration
 
@@ -340,8 +484,8 @@ The following test cases are planned but have not yet been executed.
 | **Test Data** | Actual indoor humidity measurement forwarded by the relay. |
 | **Procedure** | Configure the relay endpoint, receive a measurement and retrieve it through GET. |
 | **Expected Result** | Measurement accepted and retrieved with correct value, unit and timestamp. |
-| **Actual Result** | Not available. |
-| **Verdict** | NOT RUN |
+| **Actual Result** | On 2026-12-18, the relay forwarded a humidity measurement of 29.0% from device `inside-humi-dht11` with timestamp `2026-12-18T16:06:20+01:00`. The API returned HTTP 200. |
+| **Verdict** | PARTIAL – Relay reception confirmed; complete retrieval verification requires supporting evidence. |
 | **Jira Reference** | MD-25 |
 
 #### 9.2 Dashboard Presentation
@@ -351,11 +495,12 @@ The following test cases are planned but have not yet been executed.
 | **Test Case ID** | TC-21 |
 | **Purpose** | Verify accurate indoor humidity presentation. |
 | **Preconditions** | Shared backend and dashboard running with a valid stored humidity measurement. |
-| **Test Data** | Known valid humidity measurement. |
-| **Procedure** | Retrieve the measurement through GET and compare it with the dashboard presentation. |
+| **Test Data** | Indoor humidity measurement of 55.5%. |
+| **Procedure** | Submit a valid measurement, retrieve it through GET and compare it with the dashboard presentation. |
 | **Expected Result** | Correct measurement area, value, unit and timestamp displayed. |
-| **Actual Result** | Not available. |
-| **Verdict** | NOT RUN |
+| **Actual Result** | Dashboard displayed 55.5% with correct measurement metadata and Connected status. |
+| **Execution Date** | 2026-12-20 |
+| **Verdict** | PASS |
 | **Jira Reference** | MD-16, MD-18 |
 
 #### 9.3 Automatic Dashboard Refresh
@@ -364,12 +509,13 @@ The following test cases are planned but have not yet been executed.
 |---|---|
 | **Test Case ID** | TC-22 |
 | **Purpose** | Verify automatic measurement updates. |
-| **Preconditions** | Integrated dashboard running with an agreed refresh interval. |
-| **Test Data** | Two successive valid measurements with different values. |
-| **Procedure** | Establish the initial measurement, submit the second measurement and observe the next scheduled refresh. |
-| **Expected Result** | Dashboard displays the latest accepted measurement without manual refresh. |
-| **Actual Result** | Not available. |
-| **Verdict** | NOT RUN |
+| **Preconditions** | Integrated dashboard running with a 30-second refresh interval. |
+| **Test Data** | Controlled valid measurements submitted through Postman. |
+| **Procedure** | Submit measurements while the dashboard remains open and observe scheduled refreshes. |
+| **Expected Result** | Dashboard displays accepted measurements without manual refresh. |
+| **Actual Result** | Measurement values and connection statuses updated automatically during testing. |
+| **Execution Date** | 2026-12-20 |
+| **Verdict** | PASS |
 | **Jira Reference** | MD-17, MD-18 |
 
 #### 9.4 Dashboard Missing Measurement Handling
@@ -378,12 +524,13 @@ The following test cases are planned but have not yet been executed.
 |---|---|
 | **Test Case ID** | TC-23 |
 | **Purpose** | Verify presentation when no humidity measurement exists. |
-| **Preconditions** | Dashboard running; backend storage empty; relay temporarily prevented from submitting measurements. |
+| **Preconditions** | Dashboard running; backend storage empty; relay stopped. |
 | **Test Data** | No stored measurement. |
-| **Procedure** | Load or refresh the dashboard and observe the humidity measurement area. |
-| **Expected Result** | An understandable unavailable-data indication without invented measurement values. |
-| **Actual Result** | Not available. |
-| **Verdict** | NOT RUN |
+| **Procedure** | Start the backend and observe the dashboard. |
+| **Expected Result** | Understandable unavailable-data indication without invented measurement values. |
+| **Actual Result** | HTTP 404 handled correctly. Dashboard displayed Waiting for sensor data with placeholders instead of measurement values. |
+| **Execution Date** | 2026-12-20 |
+| **Verdict** | PASS |
 | **Jira Reference** | MD-15, MD-18 |
 
 #### 9.5 Dashboard API Failure Handling
@@ -392,13 +539,19 @@ The following test cases are planned but have not yet been executed.
 |---|---|
 | **Test Case ID** | TC-24 |
 | **Purpose** | Verify presentation when an API request fails. |
-| **Preconditions** | Integrated dashboard available; controlled API failure can be reproduced. |
-| **Test Data** | Unavailable API or failed HTTP request. |
-| **Procedure** | Simulate an API failure and observe the dashboard during a measurement refresh. |
+| **Preconditions** | Dashboard displaying valid measurements from all three implemented measurement areas. |
+| **Test Data** | Controlled API disconnection. |
+| **Procedure** | Stop the backend and observe the next scheduled dashboard refresh. |
 | **Expected Result** | Understandable error indication without invented or stale values presented as current. |
-| **Actual Result** | Not available. |
-| **Verdict** | NOT RUN |
-| **Jira Reference** | MD-15, MD-18 |
+| **Original Result** | Dashboard displayed Waiting for sensor data during connection failure and retained previously displayed measurement information. |
+| **Original Verdict** | FAIL – BUG-002 |
+| **Correction** | Commit `c920938` |
+| **Confirmation Result** | All three implemented cards displayed Connection error and cleared previously displayed measurement values and metadata. |
+| **Confirmation Date** | 2026-12-20 |
+| **Verdict** | PASS – RETESTED |
+| **Jira Reference** | MD-15, MD-18, MD-31 |
+
+Post-merge verification remains pending.
 
 #### 9.6 Shared System Verification
 
@@ -406,13 +559,18 @@ The following test cases are planned but have not yet been executed.
 |---|---|
 | **Test Case ID** | TC-25 |
 | **Purpose** | Verify the complete shared climate measurement system. |
-| **Preconditions** | Group modules, relay applications and shared dashboard integrated. |
-| **Test Data** | Actual or controlled measurements for all agreed measurement areas. |
-| **Procedure** | Verify reception, retrieval, dashboard presentation, automatic updates and missing measurement handling across the shared system. |
+| **Preconditions** | Group modules and shared dashboard integrated. |
+| **Test Data** | Indoor humidity 55.5%, indoor temperature 21.5 °C and outdoor temperature -5.5 °C. |
+| **Procedure** | Submit controlled measurements and verify dashboard presentation, automatic updates, connection failure handling and recovery. |
 | **Expected Result** | All agreed measurement areas operate together according to the examination requirements. |
-| **Actual Result** | Not available. |
-| **Verdict** | NOT RUN |
+| **Actual Result** | All three implemented measurement areas displayed correct measurements and metadata. Automatic refresh, connection failure handling and recovery were verified. |
+| **Execution Date** | 2026-12-20 |
+| **Verdict** | PARTIAL |
 | **Jira Reference** | MD-28 |
+
+The three implemented measurement areas operated together successfully during controlled local testing.
+
+Indoor pressure remains unverified. Complete relay-to-dashboard verification for all agreed measurement areas and final post-merge verification remain outstanding.
 
 ### 10. Execution Summary
 
@@ -421,29 +579,43 @@ The following test cases are planned but have not yet been executed.
 | **Local Functional Testing** | Completed |
 | **Boundary Value Testing** | Completed |
 | **Negative Input Testing** | Completed |
-| **Data Preservation Verification** | Completed locally |
-| **Identified Defects** | 1 |
-| **Confirmation Testing** | Passed |
-| **Regression Testing** | 5 passed |
-| **Relay Integration** | Pending |
-| **Dashboard Integration** | Pending |
-| **Shared System Verification** | Pending |
+| **Data Preservation Verification** | Passed locally |
+| **Identified Defects** | 3 |
+| **Implemented Corrections** | 3 |
+| **Confirmation Testing** | Expected corrected behaviour verified locally |
+| **Regression Testing** | 19 passed across three correction activities |
+| **Relay Integration** | Partially verified |
+| **Dashboard Integration** | Passed for three implemented measurement areas |
+| **Shared System Verification** | Partially completed |
+| **Peer Review of Latest Corrections** | Pending |
+| **Post-Merge Verification** | Pending |
 
-The original numerical string validation failure was corrected and successfully retested.
+#### 10.1 Defect Summary
 
-No unresolved defects were identified in the final local functional verification.
+| **Defect ID** | **Description** | **Correction Commit** | **Status** |
+|---|---|---|---|
+| **BUG-001** | Numerical strings accepted as humidity values. | `795711d` | Corrected and verified locally |
+| **BUG-002** | Incorrect dashboard error indication and stale measurement display. | `c920938` | Corrected and verified locally; review pending |
+| **BUG-003** | Older measurements overwrite newer measurements. | `e2ff6fd` | Corrected and verified locally; review pending |
 
-This conclusion applies only to the functionality and environment tested locally. It does not establish that the integrated climate measurement system has been fully verified.
+All three identified defects have implemented corrections and successful local verification of their expected corrected behaviour.
+
+This conclusion applies to the tested configurations and scenarios. It does not establish that the latest corrections have been merged or that the complete shared climate measurement system has been fully verified.
 
 ### 11. Limitations and Outstanding Activities
 
-- Local test results are documented retrospectively from the recorded execution outcomes.
-- The detailed execution history retains the original TC-14B failure.
+- Test results are documented retrospectively from recorded execution outcomes.
+- Original failed executions are retained to preserve defect traceability.
 - Response times are not used as acceptance criteria because performance testing was outside the defined scope.
 - In-memory storage is cleared when the application restarts.
-- Repository write permissions remain unavailable at the time of documentation.
-- Peer review and integrated verification remain outstanding.
-- Final shared configuration and measurement-area coverage require group coordination.
+- Repository write access has been established.
+- The latest corrections have been submitted through separate pull requests.
+- Peer review and post-merge verification of the latest corrections remain outstanding.
+- Concurrent repository access was addressed in the implementation but was not independently stress-tested.
+- Dashboard error handling was verified through HTTP 404 responses and controlled API disconnection. Other HTTP error codes were not independently tested.
+- Indoor pressure was excluded from the dashboard correction and remains unverified.
+- Complete relay-to-dashboard verification across all agreed measurement areas remains outstanding.
+- Final presentation and shared system verification require group coordination.
 
 ### 12. References
 
@@ -455,17 +627,24 @@ This conclusion applies only to the functionality and environment tested locally
 - [Jira – Indoor Humidity Monitoring](https://yh-team-otcu20z5.atlassian.net/browse/MD-1)
 - [Jira – BUG-001](https://yh-team-otcu20z5.atlassian.net/browse/MD-30)
 
+- [Jira – BUG-002: Dashboard Error Handling](https://yh-team-otcu20z5.atlassian.net/browse/MD-31)
+- [Jira – BUG-003: Measurement Timestamp Ordering](https://yh-team-otcu20z5.atlassian.net/browse/MD-32)
+- [GitHub – Timestamp Ordering Correction, PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5)
+- [GitHub – MeasurementDevice Repository](https://github.com/backend-group-F/MeasurementDevice)
+
 ### 13. Approval and Sign-Off
 
 By signing this document, the responsible tester confirms that the recorded test results accurately reflect the performed verification activities.
 
-The approval covers completed local functional testing, confirmation testing and regression testing. Pending integration tests are excluded from this approval.
+The approval covers completed functional testing, confirmation testing, regression testing and the documented local integration verification.
+
+Pending peer reviews, unexecuted test conditions and final post-merge verification are excluded from this approval.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
-| Ricardo Fernandez | Author / Tester | 2026-12-11 | RFDL |
+| Ricardo Fernandez | Author / Tester | 2026-12-20 | RFDL |
 | Pending | Peer Reviewer | Pending | Pending |
 
 ---
 
-**MeasurementDevice – Group F | STC/STCR | RFDL | v1.0 | 2026-12-11**
+**MeasurementDevice – Group F | STC/STCR | RFDL | v1.1 | 2026-12-20**

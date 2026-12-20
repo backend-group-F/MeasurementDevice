@@ -141,9 +141,9 @@ presented as reliable measurement data.
 
 **Status:** In Progress.
 
-The backend implementation and local functional testing
-have been completed. Relay and dashboard integration
-remain outstanding.
+The backend implementation, local functional verification and controlled dashboard integration testing have been completed.
+
+Complete relay integration verification, peer review and post-merge verification of the latest corrections remain outstanding.
 
 
 ### 3. User Stories and Acceptance Criteria
@@ -170,7 +170,7 @@ FR-IH-12, FR-IH-17, FR-IH-18, FR-IH-19, FR-IH-20.
 |---|---|
 | **AC-IH-01-01** | Given that a valid measurement is stored, when a measurement above 100% is submitted, then the API returns HTTP 400 and the stored measurement remains unchanged. |
 | **AC-IH-01-02** | Given that a valid measurement is stored, when a measurement below 0% is submitted, then the API returns HTTP 400 and the stored measurement remains unchanged. |
-| **AC-IH-01-03** | Given an otherwise valid measurement, when its humidity value is between 0 and 100 percent, including both boundaries, then the API accepts and stores the measurement and returns HTTP 200. |
+| **AC-IH-01-03** | Given an otherwise valid measurement, when its humidity value is between 0 and 100 percent, including both boundaries, then the API accepts the measurement and returns HTTP 200. Storage follows the chronological ordering rules defined in FR-IH-10. |
 | **AC-IH-01-04** | Given a measurement with a missing mandatory field, when the measurement is submitted, then the API returns HTTP 400 and does not store it. |
 | **AC-IH-01-05** | Given a measurement with an empty or whitespace-only device ID, when the measurement is submitted, then the API returns HTTP 400 and does not store it. |
 | **AC-IH-01-06** | Given a measurement with a value that is not a finite JSON number, when the measurement is submitted, then the API returns HTTP 400 and does not store it. |
@@ -183,12 +183,11 @@ FR-IH-12, FR-IH-17, FR-IH-18, FR-IH-19, FR-IH-20.
 | **AC-IH-01-13** | Given invalid measurement data, when the API rejects the request, then the response contains an understandable error message. |
 | **AC-IH-01-14** | Given that a valid measurement is stored, when any invalid measurement is submitted, then retrieving the latest measurement returns the previously stored valid measurement. |
 
-**Implementation Status:** Implemented locally.
+**Implementation Status:** Implemented.
 
-**Verification Status:** Local functional verification completed.
+**Verification Status:** Local functional, confirmation and regression testing completed.
 
-**Outstanding:** Verification using the actual relay
-application and the agreed group configuration.
+**Outstanding:** Complete relay integration verification.
 
 
 #### 3.2 US-IH-02 – Measurement Retrieval
@@ -211,21 +210,26 @@ FR-IH-10, FR-IH-12.
 |---|---|
 | **AC-IH-02-01** | Given that a valid measurement has been accepted, when the latest measurement is requested through the GET endpoint, then the API returns HTTP 200 and the stored measurement. |
 | **AC-IH-02-02** | Given that a valid measurement is stored, when it is retrieved, then its device ID, type, location, value, unit and timestamp correspond to the accepted measurement. |
-| **AC-IH-02-03** | Given that a valid measurement is stored, when another valid measurement is accepted, then a subsequent GET request returns the most recently accepted measurement. |
+| **AC-IH-02-03** | Given that a valid measurement is stored, when another valid measurement is accepted, then a subsequent GET request returns the measurement with the newest chronological timestamp. If both timestamps represent the same instant, the previously stored measurement remains unchanged. |
 | **AC-IH-02-04** | Given that a valid measurement is stored, when a subsequent invalid measurement is rejected, then a GET request returns the previous valid measurement unchanged. |
 
 The timestamp may be returned in a standardized format.
 It must represent the accepted measurement time and
 retain valid timezone information.
 
-The current implementation defines the latest measurement
-as the most recently accepted valid measurement.
-Timestamp-based ordering remains subject to group
-agreement.
+The latest measurement is determined by chronological
+timestamp rather than request arrival order.
 
-**Implementation Status:** Implemented locally.
+Timestamp comparisons account for timezone offsets.
 
-**Verification Status:** Local functional verification completed.
+This behaviour was implemented following the identification
+of BUG-003 in correction commit `e2ff6fd`.
+
+**Implementation Status:** Implemented on the correction branch.
+
+**Verification Status:** Local confirmation and regression testing documented.
+
+**Outstanding:** Peer review and post-merge verification.
 
 
 #### 3.3 US-IH-03 – Missing Measurement Handling
@@ -251,14 +255,18 @@ FR-IH-13, FR-IH-16.
 | **AC-IH-03-03** | Given that the API reports that no measurement exists, when the dashboard retrieves humidity data, then the dashboard indicates that the measurement is unavailable without presenting an invented value. |
 | **AC-IH-03-04** | Given that the humidity API cannot be reached or returns an unexpected error, when the dashboard attempts to retrieve measurement data, then the dashboard indicates that the request failed without presenting invented or stale data as a current measurement. |
 
-**Implementation Status:** Partially implemented.
+**Implementation Status:** Implemented.
 
-The backend handles requests when no measurement
-is stored. Dashboard integration remains outstanding.
+The backend handles requests when no measurement is stored.
 
-**Verification Status:** Backend verified locally.
-Dashboard verification pending.
+The dashboard distinguishes missing measurements from connection
+failures and clears previously displayed measurement information
+when a request fails.
 
+**Verification Status:** Verified locally through functional and
+controlled dashboard integration testing.
+
+**Outstanding:** Peer review and post-merge verification of BUG-002.
 
 #### 3.4 US-IH-04 – Dashboard Monitoring
 
@@ -275,15 +283,9 @@ manually requesting new measurement data.
 
 | **Requirement Area** | **References** |
 |---|---|
-| Receiving measurement data | FR-IH-01 |
-| Mandatory fields and device identification | FR-IH-02, FR-IH-03 |
-| Numerical validation | FR-IH-04, FR-IH-19 |
-| Humidity range and boundary values | FR-IH-05, FR-IH-06 |
-| Measurement unit | FR-IH-07 |
-| Timestamp and timezone validation | FR-IH-08, FR-IH-09 |
-| Error handling and data preservation | FR-IH-11, FR-IH-12 |
-| Measurement type and location | FR-IH-17, FR-IH-18 |
-| Invalid request handling | FR-IH-20 |
+| Dashboard measurement presentation | FR-IH-14 |
+| Automatic measurement refresh | FR-IH-15 |
+| Missing measurements and failed requests | FR-IH-16 |
 
 The detailed requirements are defined in the
 [Requirements Specification](../requirements/Humidity_Requirements.md).
@@ -294,17 +296,19 @@ The detailed requirements are defined in the
 | **ID** | **Acceptance Criterion** |
 |---|---|
 | **AC-IH-04-01** | Given that a valid humidity measurement exists, when the dashboard retrieves it from the API, then the indoor humidity measurement area, value, unit and timestamp are displayed correctly. |
-| **AC-IH-04-02** | Given that a new valid humidity measurement has been accepted, when the dashboard performs its next scheduled refresh, then the displayed information corresponds to the latest measurement. |
+| **AC-IH-04-02** | Given that a valid humidity measurement with a newer chronological timestamp has been accepted, when the dashboard performs its next scheduled refresh, then the displayed information corresponds to the latest stored measurement. |
 | **AC-IH-04-03** | Given that no humidity measurement is available, when the dashboard retrieves measurement data, then the missing measurement is presented in an understandable manner. |
 | **AC-IH-04-04** | Given that the dashboard is running, when the agreed refresh interval has elapsed, then it requests updated humidity data without requiring manual user interaction. |
 
-The automatic refresh interval will be determined and
-documented in agreement with the group.
+The shared dashboard uses an automatic refresh interval
+of 30 seconds.
 
-**Implementation Status:** Pending integration.
+**Implementation Status:** Implemented.
 
-**Verification Status:** Not Executed.
+**Verification Status:** Controlled local dashboard integration
+testing performed.
 
+**Outstanding:** Final post-merge verification.
 
 ### 4. Requirements Coverage
 
@@ -368,26 +372,28 @@ adapted to the workflow agreed by the group in Jira.
 
 | **Activity** | **Status** |
 |---|---|
-| Requirements documentation | Done |
-| Backend architecture | Implemented locally |
-| Backend implementation | Implemented locally |
+| Requirements documentation | Updated |
+| Backend architecture | Implemented |
+| Backend implementation | Implemented |
 | Local functional testing | Executed |
-| Defect correction | Verified locally |
-| Local version control | In Progress |
-| Formal test documentation | In Progress |
-| Jira planning | To Do |
-| Relay integration | To Do |
-| Dashboard integration | To Do |
-| Pull request | Blocked |
-| Peer review | To Do |
-| Integrated system verification | To Do |
-| Examination presentation | To Do |
+| Defect correction | Locally verified |
+| Version control | Local and remote |
+| Formal test documentation | Updated; review pending |
+| Jira planning | Established; status review pending |
+| Relay integration | Partial verification |
+| Dashboard integration | Locally verified |
+| Pull requests | Created |
+| Peer review | Pending verification |
+| Integrated system verification | Partially completed |
+| Examination presentation | Pending |
 
-The GitHub pull request is currently blocked by
-insufficient repository write permissions.
+Repository write access has been established.
 
 Local implementation and verification do not constitute
 final acceptance of the integrated system.
+
+The latest corrections remain subject to peer review and
+post-merge verification.
 
 
 ### 6. Definition of Done
@@ -403,7 +409,8 @@ The following conditions apply:
   the provided relay application.
 - Invalid measurements are rejected and do not replace
   valid stored data.
-- The latest valid measurement can be retrieved.
+- The chronologically latest valid measurement can be retrieved,
+  regardless of measurement arrival order.
 - Missing measurements are handled correctly.
 - The dashboard displays accurate humidity information
   and updates automatically.
@@ -456,4 +463,5 @@ Section 5 – Planning and Agile Ways of Working.
 
 
 Documented: 2026-12-11.
+Updated: 2026-12-20 (v1.1).
 *//RFDL*

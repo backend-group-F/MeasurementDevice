@@ -8,11 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.0 |
-| **Date** | 2026-12-11 |
+| **Version** | 1.1 |
+| **Date** | 2026-12-20 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Branch** | `feature/indoor-humidity` |
-| **Status** | Local verification completed – Integration pending |
+| **Branch** | `docs/final-verification` |
+| **Status** | Functional verification completed locally – Partial system verification |
 | **Jira Feature** | [MD-1 – F-IH-01](https://yh-team-otcu20z5.atlassian.net/browse/MD-1) |
 
 ### 2. Purpose
@@ -95,21 +95,23 @@ All four user stories belong to feature F-IH-01, represented by Jira work item M
 
 **Jira reference:** MD-2.
 
-FR-IH-01 has been verified through local POST requests. Verification using the actual relay application remains outstanding.
+FR-IH-01 has been verified through local POST requests. Relay reception has also been reported, but complete relay-to-API retrieval verification remains outstanding.
 
 #### 5.2 Measurement Retrieval and Data Preservation
 
 | **Requirement** | **Description** | **Acceptance Criteria** | **Test Evidence** | **Status** |
 |---|---|---|---|---|
-| **FR-IH-10** | Retrieve the latest accepted valid measurement. | AC-IH-02-01–03 | TC-02; TC-03; successive valid measurements | PASS |
+| **FR-IH-10** | Retrieve the latest valid measurement according to its timestamp. | AC-IH-02-01–03 | TC-02; TC-03; BUG-003 confirmation test; RT-14–19 | PASS – Retested |
 | **FR-IH-11** | Return understandable errors for invalid input. | AC-IH-01-12; AC-IH-01-13 | TC-06–15; TC-17–19 | PASS – Retested |
-| **FR-IH-12** | Preserve the latest valid measurement after rejection. | AC-IH-01-14; AC-IH-02-04 | TC-16; negative test GET checks; BUG-001 confirmation test | PASS – Retested |
+| **FR-IH-12** | Preserve the latest valid measurement after rejection. | AC-IH-01-14; AC-IH-02-04 | TC-16; negative test GET checks; BUG-001 confirmation test; RT-18 | PASS – Retested |
 
 **Associated user stories:** US-IH-01 and US-IH-02.
 
 **Jira references:** MD-2 and MD-3.
 
 TC-16 represents a cross-cutting verification condition supported by the GET requests performed after invalid measurement submissions.
+
+Following the correction of BUG-003, measurement timestamps determine chronological ordering rather than request arrival order. The corrected behaviour was verified locally on the correction branch. The associated acceptance criteria must reflect this interpretation.
 
 #### 5.3 Missing Measurement Handling
 
@@ -125,15 +127,17 @@ TC-16 represents a cross-cutting verification condition supported by the GET req
 
 | **Requirement** | **Description** | **Acceptance Criteria** | **Test Evidence** | **Status** |
 |---|---|---|---|---|
-| **FR-IH-14** | Display measurement area, value, unit and timestamp. | AC-IH-04-01 | TC-21; TC-25 | NOT RUN |
-| **FR-IH-15** | Automatically refresh measurement data. | AC-IH-04-02; AC-IH-04-04 | TC-22; TC-25 | NOT RUN |
-| **FR-IH-16** | Handle missing measurements and failed requests without invented values. | AC-IH-03-03; AC-IH-03-04; AC-IH-04-03 | TC-23; TC-24; TC-25 | NOT RUN |
+| **FR-IH-14** | Display measurement area, value, unit and timestamp. | AC-IH-04-01 | TC-21; RT-07; TC-25 | PASS |
+| **FR-IH-15** | Automatically refresh measurement data. | AC-IH-04-02; AC-IH-04-04 | TC-22; RT-10; RT-12 | PASS |
+| **FR-IH-16** | Handle missing measurements and failed requests without invented values. | AC-IH-03-03; AC-IH-03-04; AC-IH-04-03 | TC-23; TC-24; BUG-002 confirmation test; RT-06; RT-11 | PASS – Retested |
 
 **Associated user stories:** US-IH-03 and US-IH-04.
 
 **Jira references:** MD-4 and MD-5.
 
-Dashboard integration and shared system verification remain outstanding.
+Dashboard functionality was verified locally on 2026-12-20. The dashboard correction remains subject to peer review and post-merge verification.
+
+Complete shared system verification remains outstanding.
 
 ### 6. Technical Requirements Traceability
 
@@ -146,10 +150,10 @@ Technical requirements are verified through implementation inspection, successfu
 | **TR-IH-03** | Separate request and response models. | Commits `14db8c3`, `795711d`; MD-6. | Verified Locally |
 | **TR-IH-04** | Implement HTTP endpoints. | Commit `b89873c`; MD-8, MD-11; API tests. | Verified Locally |
 | **TR-IH-05** | Implement service and validation logic. | Commit `011b3ab`; MD-7; validation tests. | Verified Locally |
-| **TR-IH-06** | Implement repository and measurement storage. | Commit `b852c93`; MD-10; retrieval tests. | Verified Locally |
+| **TR-IH-06** | Implement repository and measurement storage. | Commits `b852c93`, `e2ff6fd`; MD-10; BUG-003 confirmation and regression tests. | Verified Locally |
 | **TR-IH-07** | Register dependencies using dependency injection. | Commit `4a150ae`; successful local execution. | Verified Locally |
-| **TR-IH-08** | Integrate the supplied relay application. | TC-20; MD-25. | Pending |
-| **TR-IH-09** | Retrieve dashboard data from the group API. | TC-21–25; MD-16–18. | Pending |
+| **TR-IH-08** | Integrate the supplied relay application. | TC-20; MD-25. | Partial |
+| **TR-IH-09** | Retrieve dashboard data from the group API. | TC-21–24; RT-06–13; MD-16–18. | Verified Locally |
 
 Local implementation evidence remains subject to peer review and integrated verification.
 
@@ -159,18 +163,18 @@ Project requirements are verified through repository history, Jira planning, doc
 
 | **Requirement** | **Description** | **Verification Evidence** | **Status** |
 |---|---|---|---|
-| **PR-IH-01** | Use the shared Git repository. | MeasurementDevice repository; local clone. | Partial |
-| **PR-IH-02** | Work in a dedicated feature branch. | `feature/indoor-humidity`. | Completed |
-| **PR-IH-03** | Maintain descriptive commits. | Local Git commit history. | Completed |
-| **PR-IH-04** | Create at least one pull request. | MD-26; GitHub write permission required. | BLOCKED |
+| **PR-IH-01** | Use the shared Git repository. | Shared MeasurementDevice repository; successful remote pushes. | Completed |
+| **PR-IH-02** | Work in a dedicated feature branch. | `feature/indoor-humidity`; dedicated correction branches. | Completed |
+| **PR-IH-03** | Maintain descriptive commits. | Local and remote Git commit history. | Completed |
+| **PR-IH-04** | Create at least one pull request. | MD-26; correction pull requests. | Completed |
 | **PR-IH-05** | Review another student's pull request. | MD-27. | Pending |
-| **PR-IH-06** | Merge changes through peer-reviewed pull requests. | MD-26; peer review required. | BLOCKED |
-| **PR-IH-07** | Maintain agile planning and follow-up. | MD-1–30; MD-21. | Partial |
+| **PR-IH-06** | Merge changes through peer-reviewed pull requests. | MD-26; latest corrections awaiting review. | Partial |
+| **PR-IH-07** | Maintain agile planning and follow-up. | Jira project MD; MD-21. | Partial |
 | **PR-IH-08** | Define verifiable acceptance criteria. | Four user stories and 26 acceptance criteria; MD-2–5. | Completed |
 | **PR-IH-09** | Maintain assigned responsibilities and current status. | Indoor humidity Jira work items. | Completed |
-| **PR-IH-10** | Document and execute required test cases. | STC/STCR; TC-01–25; MD-22, MD-28. | Partial |
+| **PR-IH-10** | Document and execute required test cases. | STC/STCR v1.1; functional, confirmation, regression and integration tests. | Partial |
 | **PR-IH-11** | Maintain documentation in the docs directory. | Requirements, planning and testing documents. | Completed |
-| **PR-IH-12** | Maintain required README documentation. | MD-24. | Pending |
+| **PR-IH-12** | Maintain required README documentation. | MD-24; final documentation review. | Partial |
 | **PR-IH-13** | Explain and demonstrate the implemented functionality. | MD-29. | Pending |
 | **PR-IH-14** | Submit the public group repository. | Examination submission. | Pending |
 
@@ -199,6 +203,23 @@ The original failed execution remains documented in the STC/STCR.
 
 The successful confirmation test does not replace or remove the original failure from the execution history.
 
+#### 8.1 Additional Defect Traceability
+
+| **Field** | **BUG-002** | **BUG-003** |
+|---|---|---|
+| **Description** | Dashboard error handling and stale measurement display. | Incorrect chronological measurement ordering. |
+| **Affected Requirements** | FR-IH-16 | FR-IH-10 |
+| **User Story** | US-IH-03 | US-IH-02 |
+| **Acceptance Criteria** | AC-IH-03-04 | AC-IH-02-03 |
+| **Verification Evidence** | TC-24; STC/STCR Section 7.3 | STC/STCR Section 7.4 |
+| **Correction Commit** | `c920938` | `e2ff6fd` |
+| **Confirmation Test** | PASS | PASS |
+| **Regression Tests** | RT-06–13 | RT-14–19 |
+| **Regression Result** | 8 passed | 6 passed |
+| **Current Status** | Corrected and verified locally | Corrected and verified locally |
+
+Both corrections remain subject to peer review and post-merge verification.
+
 ### 9. Traceability Summary
 
 #### 9.1 Requirement Coverage
@@ -217,26 +238,31 @@ Traceability coverage is 100%. This indicates that every identified requirement 
 #### 9.2 Functional Verification Status
 
 | **Status** | **Requirements** |
-|---|---|
-| **PASS** | 12 |
-| **PASS – Retested** | 4 |
+|---|:---:|
+| **PASS** | 13 |
+| **PASS – Retested** | 6 |
 | **Partial** | 1 |
-| **NOT RUN** | 3 |
+| **NOT RUN** | 0 |
 | **Total** | **20** |
 
-The outstanding functional verification concerns actual relay reception and dashboard integration.
+A total of 19 out of 20 functional requirements have been successfully verified in the tested local configurations.
+
+Functional verification coverage is 95%.
+
+The remaining partially verified requirement concerns complete relay reception and retrieval verification.
+
+Post-merge verification of the latest corrections remains outstanding.
 
 #### 9.3 Outstanding Dependencies
 
 | **Dependency** | **Jira Reference** |
 |---|---|
-| Relay integration | MD-25 |
-| Dashboard implementation and verification | MD-15–18 |
-| GitHub write permissions and pull request | MD-26 |
-| Peer review | MD-27 |
+| Complete relay integration verification | MD-25 |
+| Dashboard post-merge verification | MD-15–18 |
+| Peer review and merging of corrections | MD-26, MD-27 |
 | Shared system verification | MD-28 |
-| Technical diagrams and architecture documentation | MD-23 |
-| README and AI disclosure | MD-24 |
+| Technical diagrams and architecture documentation review | MD-23 |
+| Final README and AI disclosure review | MD-24 |
 | Examination presentation | MD-29 |
 
 ### 10. Maintenance
@@ -266,13 +292,13 @@ Verification statuses must reflect actual evidence. Planned or blocked activitie
 
 The author confirms that the traceability references reflect the documented requirements, verification evidence and current project status.
 
-This approval does not constitute acceptance of outstanding integration activities.
+This approval covers the documented local verification results. Outstanding integration activities, peer reviews and post-merge verification are excluded.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
-| Ricardo Fernandez | Author / Tester | 2026-12-11 | RFDL |
+| Ricardo Fernandez | Author / Tester | 2026-12-20 | RFDL |
 | Pending | Peer Reviewer | Pending | Pending |
 
 ---
 
-**MeasurementDevice – Group F | RTM | RFDL | v1.0 | 2026-12-11**
+**MeasurementDevice – Group F | RTM | RFDL | v1.1 | 2026-12-20**

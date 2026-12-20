@@ -103,14 +103,13 @@ Functional requirements describe what the system is expected to do. Each require
 | **FR-IH-07** | The API shall reject measurements with a unit other than `%`. | Exam §3 |
 | **FR-IH-08** | The API shall reject timestamps that do not represent a valid date and time. | Exam §3 |
 | **FR-IH-09** | The API shall reject timestamps without timezone information. | Exam §3 |
-| **FR-IH-10** | The API shall return the latest valid measurement through a GET endpoint. | Exam §3 |
+| **FR-IH-10** | The API shall return the latest valid measurement through a GET endpoint, determined by chronological measurement timestamp rather than request arrival order. | Exam §3; derived ordering rule |
 | **FR-IH-11** | The API shall reject invalid measurement data with an understandable error response. | Exam §3 |
 | **FR-IH-12** | Invalid measurements shall not overwrite the latest valid measurement. | Exam §3 |
 | **FR-IH-13** | The API shall return a response indicating that no measurement exists when storage is empty, without causing an internal server error. | Exam §3 |
 | **FR-IH-14** | The dashboard shall display the indoor humidity measurement area, latest value, unit and timestamp. | Exam §4 |
 | **FR-IH-15** | The dashboard shall retrieve updated measurements automatically at the interval agreed by the group. | Exam §4 |
-| **FR-IH-16** | The dashboard shall indicate missing measurements or failed API requests without displaying invented values. | Exam §4 |
-
+| **FR-IH-16** | The dashboard shall indicate missing measurements or failed API requests without displaying invented or stale values as current measurements. | Exam §4; derived data presentation rule |
 
 #### 3.1 Measurement Data
 
@@ -178,7 +177,21 @@ Persistent database storage is optional according to the examination instruction
 
 The indoor humidity module uses an in-memory repository to store the latest valid measurement. The response model is also used as the stored representation, so a separate storage model is not needed for this implementation.
 
-The repository stores the most recently accepted measurement, rather than maintaining a history or sorting measurements by timestamp. Whether timestamp-based ordering is necessary should be confirmed with the group.
+Following the identification of BUG-003, chronological measurement ordering was implemented in correction commit `e2ff6fd`.
+
+The following ordering rules apply:
+
+- The first valid measurement is stored.
+- A valid measurement with a newer timestamp replaces the stored measurement.
+- A valid measurement with an older timestamp does not replace the stored measurement.
+- Measurements with identical chronological timestamps preserve the existing measurement.
+- Timestamp comparisons account for timezone offsets.
+
+Valid measurements may be accepted without replacing the stored measurement when their timestamps are older or equal.
+
+Repository access is synchronized to protect measurement storage and retrieval.
+
+These ordering rules are derived implementation decisions supporting FR-IH-10. The correction remains subject to peer review and post-merge verification.
 
 Stored measurements are lost when the application is restarted.
 
@@ -192,7 +205,9 @@ The current local implementation uses the following endpoints:
 | **POST** | `/api/measurements/indoor/humidity` | Receive a measurement. |
 | **GET** | `/api/measurements/indoor/humidity` | Retrieve the latest measurement. |
 
-The API has been tested locally at `https://localhost:8000`.
+Initial local testing was performed at `https://localhost:8000` on 2026-12-10.
+
+Subsequent testing using the shared backend and dashboard was performed at `https://localhost:8001` on 2026-12-20.
 
 The current HTTP response contract is an implementation decision, not a specific set of status codes required by the examination.
 
@@ -202,7 +217,7 @@ The current HTTP response contract is an implementation decision, not a specific
 | **400 Bad Request** | Invalid measurement data was rejected. |
 | **404 Not Found** | No measurement is currently stored. |
 
-The endpoint addresses and application port remain subject to group agreement before final integration.
+The documented endpoint and port reflect the tested shared application configuration.
 
 
 ### 5. Project Requirements
@@ -240,29 +255,35 @@ The verification activities include:
 - **Equivalence Partitioning (EP):** dividing inputs into groups expected to behave in the same way, such as valid and invalid humidity values.
 - **Boundary Value Analysis (BVA):** testing values at and close to the limits of an allowed range.
 - **Data preservation:** checking that invalid input does not replace valid stored data.
+- **Chronological ordering:** checking that older or equal measurement timestamps do not replace newer stored data and that timezone offsets are handled correctly.
 - **Confirmation testing:** repeating a failed test after a defect has been corrected.
 - **Regression testing:** checking that changes have not introduced unwanted effects in previously working functionality.
 - **Integration testing:** checking that the relay, API and dashboard work together.
 
-Local functional tests and integrated system tests are documented separately. The local verification has been performed manually using Postman. Integration verification remains outstanding at the time of writing.
+Initial local functional verification was performed manually using Postman on 2026-12-10.
 
+Additional integration, confirmation and regression testing was performed on 2026-12-20 using Postman and Google Chrome.
+
+Detailed verification results and outstanding activities are documented in the STC/STCR, RTM and STR.
 
 ### 7. Assumptions and Limitations
 
 The following decisions describe the scope of the current implementation:
 
-- Only the latest accepted valid measurement is stored in memory.
+- Only the chronologically latest valid measurement is stored in memory.
+- Measurements with identical chronological timestamps preserve the existing measurement.
 - Measurement history and persistent database storage are outside the current scope.
 - Authentication is not implemented as a module requirement.
+- The shared dashboard uses a 30-second refresh interval.
 
-The following points remain to be confirmed:
+The following verification activities remain outstanding:
 
-- Compatibility with the actual relay payload and timestamp format.
-- Dashboard integration, including the agreed refresh interval and missing-data behaviour.
-- Shared endpoint conventions, application port and latest-measurement ordering.
-- Whether the final group scope contains three or four measurement areas, since the examination instructions refer to both.
+- Complete relay-to-API and relay-to-dashboard verification.
+- Peer review and post-merge verification of the latest corrections.
+- Complete shared system verification.
+- Confirmation of the final group scope concerning indoor pressure.
 
-These open points do not change the assigned responsibility for indoor humidity. They must be resolved or documented before final integrated verification.
+These limitations do not change the assigned responsibility for indoor humidity.
 
 
 ### 8. Requirements Traceability
@@ -299,7 +320,9 @@ Existing test and defect references such as `TC-07`, `RT-01` and `BUG-001` will 
 
 #### 8.2 Example of a Traceability Chain
 
-The following example illustrates how the requirements, user stories, acceptance criteria and tests will be connected. The user story and acceptance criterion identifiers are proposed references; they have not yet been entered into Jira.
+The following example illustrates how requirements, user stories, acceptance criteria and tests are connected.
+
+The associated user story is represented by Jira work item [MD-2](https://yh-team-otcu20z5.atlassian.net/browse/MD-2).
 
 | **Item** | **Reference** | **Description** |
 |---|---|---|
@@ -362,4 +385,5 @@ introduce additional examination requirements.
 
 
 Documented: 2026-12-11.
+Updated: 2026-12-20 (v1.1).
 *//RFDL*
