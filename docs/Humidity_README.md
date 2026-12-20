@@ -9,11 +9,12 @@
 | **Project** | MeasurementDevice |
 | **Module** | InsideHumidityModule |
 | **Responsible** | Ricardo Fernandez (RFDL) |
-| **Version** | 1.0 |
-| **Date** | 2026-12-11 |
-| **Branch** | `feature/indoor-humidity` |
+| **Version** | 1.1 |
+| **Date** | 2026-12-20 |
+| **Branch** | `docs/final-verification` |
 | **Framework** | ASP.NET Core / .NET 11 |
-| **Status** | Local implementation verified – Integration pending |
+| **Status** | Local verification completed – Final integration pending |
+| **Jira Reference** | [MD-24](https://yh-team-otcu20z5.atlassian.net/browse/MD-24) |
 
 ### 2. System Overview
 
@@ -58,11 +59,16 @@ dotnet build MeasurementDevice.Api
 dotnet run --project MeasurementDevice.Api
 ```
 
-The locally tested backend address is:
+The shared application was tested locally at:
 
-`https://localhost:8000`
+`https://localhost:8001`
 
-The final application port remains subject to group agreement.
+The application address is determined by the active launch configuration.
+
+If the local HTTPS development certificate is not trusted, run:
+
+```powershell
+dotnet dev-certs https --trust
 
 #### 3.5 Dashboard and Relay
 
@@ -79,7 +85,7 @@ Final relay and dashboard configuration instructions will be documented followin
 | **Method** | **Endpoint** | **Purpose** |
 |---|---|---|
 | **POST** | `/api/measurements/indoor/humidity` | Receive and validate measurements. |
-| **GET** | `/api/measurements/indoor/humidity` | Retrieve the latest accepted measurement. |
+| **GET** | `/api/measurements/indoor/humidity` | Retrieve the chronologically latest valid measurement. |
 
 #### 4.1 POST – Submit Measurement
 
@@ -100,15 +106,41 @@ Final relay and dashboard configuration instructions will be documented followin
 
 | **Status Code** | **Description** |
 |---|---|
-| **200 OK** | Measurement accepted and stored. |
+| **200 OK** | Valid measurement accepted. Storage is updated only if empty or if the measurement has a newer chronological timestamp. |
 | **400 Bad Request** | Invalid measurement or request body. |
 
 #### 4.2 GET – Retrieve Measurement
 
 | **Status Code** | **Description** |
 |---|---|
-| **200 OK** | Latest accepted measurement returned as JSON. |
+| **200 OK** | Chronologically latest valid measurement returned as JSON. |
 | **404 Not Found** | No measurement is currently stored. |
+
+
+### 4.3 — Dashboard and Relay
+
+Replace the entire Section 3.5 with:
+
+```markdown
+#### 3.5 Dashboard and Relay
+
+After starting the backend, open the shared dashboard in a web browser:
+
+`https://localhost:8001`
+
+The dashboard retrieves measurement data automatically at 30-second intervals.
+
+The supplied relay application receives measurement data through MQTT and forwards it to the corresponding API endpoint.
+
+[Climate Relay – Nackademin](https://github.com/avanoria-nackademin-kvalit/backend-for-testdevelopers/tree/main/climate-relay)
+
+The indoor humidity POST endpoint is:
+
+`https://localhost:8001/api/measurements/indoor/humidity`
+
+The dashboard has been verified locally using controlled API submissions.
+
+Complete relay-to-dashboard verification and post-merge integration testing remain outstanding.
 
 ### 5. Measurement Validation
 
@@ -162,16 +194,29 @@ InsideHumidityModule/
 | **Scoped Service** | Provides a service instance within each request scope. |
 | **In-Memory Storage** | Provides the required functionality without database infrastructure. |
 | **Strict JSON Number Handling** | Prevents numerical strings from being accepted as measurement values. |
+| **Chronological Measurement Ordering** | Prevents older or equally timestamped measurements from replacing the latest stored measurement. |
+| **Synchronized Repository Access** | Protects storage and retrieval operations against concurrent access. |
+| **Dashboard Error Handling** | Distinguishes missing measurements from connection failures and prevents stale values from being presented as current data. |
 
 ### 8. Testing and Verification
 
-The module has been verified locally through manual functional testing using Postman.
+The module has been verified locally through manual functional, confirmation, regression and controlled integration testing using Postman and Google Chrome.
 
-Testing covers valid and invalid measurements, humidity boundaries, mandatory fields, timestamps, HTTP responses, measurement retrieval and data preservation.
+Testing covers valid and invalid measurements, humidity boundaries, mandatory fields, timestamps, HTTP responses, measurement retrieval, chronological ordering, data preservation and dashboard behaviour.
 
-One defect, BUG-001, was identified, corrected and successfully retested.
+Three defects were identified, corrected and successfully verified locally.
 
-All five associated regression tests passed locally.
+| **Defect** | **Description** | **Correction Commit** |
+|---|---|---|
+| **BUG-001** | Numerical strings accepted as humidity values. | `795711d` |
+| **BUG-002** | Incorrect dashboard error status and stale measurement display. | `c920938` |
+| **BUG-003** | Older measurements replace newer measurements. | `e2ff6fd` |
+
+A total of 19 distinct regression test cases passed across the three defect correction activities.
+
+Detailed execution results, requirements coverage and outstanding verification activities are available in the associated QA documentation.
+
+Peer review and post-merge verification of the latest corrections remain outstanding.
 
 #### 8.1 QA Documentation
 
@@ -187,9 +232,14 @@ All five associated regression tests passed locally.
 
 ### 9. Project Management and Version Control
 
-Development is maintained using the dedicated feature branch:
+Development and documentation are maintained through dedicated Git branches.
 
-`feature/indoor-humidity`
+| **Branch** | **Purpose** |
+|---|---|
+| `feature/indoor-humidity` | Original indoor humidity implementation. |
+| `fix/indoor-humidity-timestamp-ordering` | Chronological measurement ordering correction. |
+| `fix/dashboard-error-handling` | Dashboard error handling correction. |
+| `docs/final-verification` | Updated requirements, QA documentation and architecture. |
 
 Jira is used for planning, implementation tasks, verification activities and defect tracking.
 
@@ -200,54 +250,139 @@ Jira is used for planning, implementation tasks, verification activities and def
 | **MD-3** | Measurement Retrieval |
 | **MD-4** | Missing Measurement Handling |
 | **MD-5** | Dashboard Monitoring |
+| **MD-22** | Formal QA Documentation |
+| **MD-23** | Technical Diagrams and Architecture |
+| **MD-24** | README and AI Disclosure |
 | **MD-30** | BUG-001 – Numerical String Validation |
+| **MD-31** | BUG-002 – Dashboard Error Handling |
+| **MD-32** | BUG-003 – Measurement Timestamp Ordering |
 
 [Jira – Indoor Humidity Monitoring](https://yh-team-otcu20z5.atlassian.net/browse/MD-1)
 
-Changes are intended to be integrated through peer-reviewed pull requests.
+[GitHub – MeasurementDevice](https://github.com/backend-group-F/MeasurementDevice)
+
+[Pull Request – Final Verification Documentation](https://github.com/backend-group-F/MeasurementDevice/pull/7)
+
+Repository write access has been established and changes have been submitted through pull requests.
+
+The latest corrections and documentation updates remain subject to peer review and final integration verification.
 
 ### 10. AI Usage
 
-OpenAI ChatGPT was used as development and documentation assistance in accordance with the permitted AI level for Examination 1.
+OpenAI ChatGPT was used as a collaborative development, learning, planning and documentation tool in accordance with the permitted AI level for Examination 1.
 
-#### 10.1 Areas of Assistance
+The working process was iterative and student-directed. Requirements, implementation decisions, architectural alternatives, testing strategies and documentation structures were discussed with AI throughout the project.
+
+AI was used not only to generate material but also to explain concepts, challenge assumptions, explore alternatives and support technical problem-solving.
+
+Proposed solutions were subject to discussion, revision and student approval rather than being accepted automatically.
+
+Beyond supporting the completion of the examination, the use of AI was also a deliberate learning activity. Throughout the education at Nackademin, students have been encouraged to explore, understand and develop competence in the use of AI tools.
+
+This project therefore provided an opportunity to explore how AI can be incorporated into professional software development, quality assurance, technical documentation and project management workflows in a structured, responsible and effective manner.
+
+An additional objective was to develop practical experience in communicating requirements to AI, establishing working conventions, critically evaluating generated material, identifying limitations and implementing controlled automation.
+
+This approach reflects the growing role of AI in the professional technology sector and the importance of preparing for a future labour market in which collaboration with AI-assisted tools is increasingly relevant.
+
+The objective was not to replace technical understanding or independent judgement, but to develop these competencies alongside the ability to work effectively with emerging technologies.
+
+#### 10.1 Working Methodology
+
+Before generating implementation or documentation, the applicable requirements, objectives, conventions and expected structure were established.
+
+The working methodology included:
+
+- Interpretation and discussion of examination requirements.
+- Establishment of document structures, naming conventions and formatting rules.
+- Discussion and comparison of alternative implementation approaches.
+- Incremental implementation with explanations of code and technical decisions.
+- Review and revision of AI-generated material.
+- Manual execution of tests and analysis of observed results.
+- Identification, investigation and correction of defects.
+- Continuous alignment between requirements, implementation, testing and project management.
+
+Documentation followed established structures and methodologies from the Basic QA course, supported by relevant ISTQB concepts.
+
+Consistency between documents was maintained through shared identifiers, terminology, traceability conventions and approval structures.
+
+#### 10.2 Areas of Assistance
 
 | **Area** | **AI Usage** |
 |---|---|
-| **Requirements** | Interpretation and structuring of examination requirements. |
-| **Planning** | Features, user stories, acceptance criteria and tasks. |
-| **Implementation** | Generation and explanation of C# source code. |
-| **Troubleshooting** | Analysis of build errors and validation defects. |
-| **Testing** | Test design, suggested test data and interpretation of responses. |
-| **Documentation** | Generation and structuring of technical and QA documentation. |
-| **Diagrams** | Generation of Mermaid system and UML diagrams. |
-| **Jira** | Direct creation and organization of work items through the authorized Atlassian connection. |
-| **Version Control** | Assistance with Git commands and commit messages. |
+| **Requirements** | Collaborative interpretation, discussion and structuring of examination requirements. |
+| **Planning** | Development and refinement of features, user stories, acceptance criteria and tasks according to established conventions. |
+| **Implementation** | Generation, explanation and iterative refinement of C# source code. |
+| **Architecture** | Discussion and evaluation of architectural decisions, component responsibilities and design patterns. |
+| **Troubleshooting** | Collaborative investigation of build errors, unexpected behaviour and identified defects. |
+| **Testing** | Test design, selection of test techniques, preparation of test data and interpretation of observed results. |
+| **Documentation** | Generation and revision of technical and QA documentation according to predefined structures, course methodologies and project-specific conventions. |
+| **Diagrams** | Generation and refinement of Mermaid system architecture and UML diagrams based on the implementation. |
+| **Jira** | Assisted planning and authorized automation of work item creation and organization according to previously established structures, examples and rules. |
+| **Version Control** | Assistance with Git commands, branch organization, commit messages and pull request descriptions. |
 
-#### 10.2 Verification of AI-Assisted Work
+#### 10.3 Jira Automation and Structured Documentation
 
-AI-generated implementation was verified through local application builds, execution and manual API testing using Postman.
+The authorized Atlassian integration was used to automate repetitive project management activities, including the creation and organization of Jira work items.
 
-Test verdicts were based on observed API behaviour rather than AI-generated execution results.
+Before automation was performed, the project management structure was established through discussion and defined examples.
 
-The identified numerical string validation defect was corrected and successfully verified through confirmation and regression testing.
+This included:
 
-Documentation was prepared using the examination requirements, local implementation details, observed test results and methods established during the Basic QA course.
+- Feature, user story, task, subtask and defect hierarchy.
+- Naming conventions and identification rules.
+- User story and acceptance criteria structures.
+- Work item descriptions and expected content.
+- Requirements and test traceability.
+- Assignment of responsibilities.
+- Workflow statuses and completion criteria.
+- Documentation and repository references.
 
-AI-generated documentation remains subject to author verification and applicable peer review.
+AI-assisted automation followed these established rules and was performed with student authorization.
 
-The responsible student retains accountability for the implementation, verification and submitted documentation.
+The purpose of automation was to reduce repetitive administrative work while maintaining consistency across the project.
+
+Automation did not replace the planning process, the interpretation of requirements or the responsibility for determining whether work had been completed.
+
+The same structured approach was applied to technical and QA documentation. Documents were developed according to established templates, examples, formatting conventions and testing methodologies rather than generated independently without project-specific guidance.
+
+#### 10.4 Verification of AI-Assisted Work
+
+AI-assisted implementation was verified through local application builds, execution, manual API testing using Postman and dashboard testing using Google Chrome.
+
+Test verdicts were based on observed application behaviour rather than AI-generated execution results.
+
+AI assistance was used to investigate defects, propose corrections, design confirmation and regression tests, and interpret observed results.
+
+Three identified defects were corrected and successfully verified locally.
+
+Documentation was developed and revised iteratively using examination requirements, implementation details, observed test results and established QA methodologies.
+
+Outstanding verification activities and known limitations are explicitly documented. AI-assisted documentation does not constitute evidence that unperformed testing or integration activities have been completed.
+
+#### 10.5 Student Responsibility and Accountability
+
+AI was used as a collaborative tool throughout the development process, supporting both practical implementation and technical understanding.
+
+The responsible student directed the working process, participated in technical discussions, established project conventions, authorized automation activities, executed manual tests and reviewed the resulting implementation and documentation.
+
+AI-generated source code, documentation and project management content remain subject to student verification and applicable peer review.
+
+The responsible student retains accountability for the implementation, technical decisions, verification results and submitted documentation.
 
 ### 11. Known Limitations
 
 - Measurements are stored in memory rather than persistent storage.
-- Only the latest accepted valid measurement is retained.
+- Only the chronologically latest valid measurement is retained.
+- Measurements with identical chronological timestamps preserve the existing measurement.
 - Restarting the application clears stored measurements.
-- Measurement ordering is based on acceptance order rather than timestamp comparison.
-- Relay and dashboard integration remain unverified.
-- Final shared endpoint and port conventions remain subject to group agreement.
-- GitHub write permissions remain unavailable.
-- Pull request creation and peer review remain outstanding.
+- Measurement history is not maintained.
+- The dashboard retrieves measurements at 30-second intervals.
+- Complete relay-to-dashboard verification remains outstanding.
+- Peer review and post-merge verification of the latest corrections remain outstanding.
+- Complete shared system verification remains outstanding.
+- Indoor pressure is outside the assigned indoor humidity responsibility.
+- Concurrent repository access has not been independently stress-tested.
 - Dedicated performance and security testing have not been performed.
 
 ### 12. Approval and Sign-Off
@@ -258,9 +393,9 @@ This approval does not constitute final acceptance of the integrated system.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
-| Ricardo Fernandez | Author / Module Responsible | 2026-12-11 | RFDL |
+| Ricardo Fernandez | Author / Module Responsible | 2026-12-20 | RFDL |
 | Pending | Peer Reviewer | Pending | Pending |
 
 ---
 
-**MeasurementDevice – Group F | Module Documentation | RFDL | v1.0 | 2026-12-11**
+**MeasurementDevice – Group F | Module Documentation | RFDL | v1.1 | 2026-12-20**
