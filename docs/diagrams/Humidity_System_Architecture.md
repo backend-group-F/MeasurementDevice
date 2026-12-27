@@ -8,11 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.0 |
-| **Date** | 2026-12-11 |
+| **Version** | 1.2 |
+| **Date** | 2026-12-20 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Branch** | `feature/indoor-humidity` |
-| **Status** | Local implementation – Integration pending |
+| **Branch** | `docs/final-verification` |
+| **Status** | Functional and live integration verified – Final acceptance pending |
 | **Jira Reference** | [MD-23](https://yh-team-otcu20z5.atlassian.net/browse/MD-23) |
 
 ### 2. Purpose
@@ -22,6 +22,8 @@ This document describes the intended climate measurement system architecture and
 The diagrams illustrate system boundaries, component responsibilities, dependencies and measurement processing.
 
 They also support technical documentation and the oral examination.
+
+The documented architecture includes the locally verified corrections submitted through PR #5 and PR #6. These corrections remain subject to peer review and final post-merge verification.
 
 ### 3. System Overview
 
@@ -47,12 +49,12 @@ flowchart TD
         OT["Outside Temperature"]
         IT["Inside Temperature"]
         IH["Inside Humidity"]
-        IP["Inside Pressure"]
+        IP["Inside Pressure – Unverified"]
 
         E --> OT
         E --> IT
         E --> IH
-        E --> IP
+        E -.-> IP
 
         IH --> R[("In-Memory Repository")]
     end
@@ -79,16 +81,22 @@ The HTTP Endpoints component represents the conceptual communication layer throu
 | **Climate Relay** | Receives and forwards measurement data to the API. |
 | **HTTP Endpoints** | Provide access to the individual measurement modules. |
 | **Measurement Modules** | Process and validate measurements within their respective measurement areas. |
-| **Repository** | Stores the latest accepted humidity measurement. |
-| **Dashboard** | Retrieves and presents measurement data automatically. |
+| **Repository** | Stores the chronologically latest valid humidity measurement and preserves it when older or equal timestamps are received. |
+| **Dashboard** | Retrieves and presents measurement data automatically every 30 seconds and handles missing measurements and failed requests. |
 
 #### 3.2 Integration Status
 
 The diagram represents the intended examination architecture, including the four measurement areas described in the assignment.
 
-The indoor humidity backend has been verified locally.
+The indoor humidity backend has been implemented and verified locally.
 
-Final measurement-area allocation, relay integration and dashboard integration remain subject to group coordination and verification.
+Controlled dashboard integration testing has been performed for indoor humidity, indoor temperature and outdoor temperature.
+
+Live relay-to-API and relay-to-dashboard integration was successfully verified for all three implemented measurement areas on 2026-12-20 using the shared main branch at commit `20d624a`.
+
+The indoor pressure measurement area remains unverified and is represented separately in the system overview.
+
+Peer review of the latest corrections, indoor pressure integration and final post-merge system verification remain outstanding.
 
 ### 4. Module Architecture
 
@@ -125,6 +133,7 @@ classDiagram
 
     class InsideHumidityRepository {
         -InsideHumidityResponse? _latestMeasurement
+        -object _lock
         +Save(measurement) void
         +GetLatest() InsideHumidityResponse?
     }
@@ -160,6 +169,8 @@ classDiagram
 
 The class diagram focuses on the relevant classes, interfaces, properties and operations. HTTP-specific parameters, modifiers and framework details are simplified for readability.
 
+The repository includes the synchronization mechanism introduced through the locally verified timestamp ordering correction.
+
 #### 4.2 Separation of Responsibilities
 
 | **Layer** | **Responsibility** |
@@ -178,6 +189,8 @@ The class diagram focuses on the relevant classes, interfaces, properties and op
 | **Service Layer** | Centralizes measurement validation. |
 | **Dependency Injection** | Supplies dependencies through interfaces rather than direct construction. |
 | **In-Memory Storage** | Provides sufficient storage functionality without additional database infrastructure. |
+| **Chronological Measurement Ordering** | Prevents older measurements from replacing newer stored measurements, regardless of request arrival order. |
+| **Synchronized Repository Access** | Protects shared measurement storage and retrieval against concurrent access. |
 
 #### 4.4 Dependency Injection and Storage Lifetime
 
@@ -185,7 +198,22 @@ The repository is registered as a singleton, allowing the latest measurement to 
 
 The service is registered as scoped, providing a service instance within each HTTP request scope.
 
-The repository stores the most recently accepted valid measurement. Rejected measurements do not modify the stored data.
+Following the locally verified timestamp ordering correction, the repository stores the chronologically latest valid measurement.
+
+The following storage rules apply to the corrected implementation:
+
+- The first valid measurement is stored.
+- Newer valid measurements replace the stored measurement.
+- Older valid measurements do not replace the stored measurement.
+- Measurements with identical chronological timestamps preserve the existing measurement.
+- Timestamp comparisons account for timezone offsets.
+- Invalid measurements do not modify the stored data.
+
+Repository storage and retrieval operations are synchronized using a lock.
+
+The chronological ordering and synchronization mechanisms were introduced in correction commit `e2ff6fd` following the identification of BUG-003.
+
+The correction was successfully verified locally and submitted through PR #5. Peer review and post-merge verification remain outstanding.
 
 Restarting the application clears the stored measurement.
 
@@ -193,7 +221,7 @@ Restarting the application clears the stored measurement.
 
 #### 5.1 UML Sequence Diagram – POST
 
-The following diagram illustrates the processing of valid and invalid incoming measurements.
+The following diagram illustrates the processing of valid and invalid incoming measurements, including the locally verified timestamp ordering correction.
 
 ```mermaid
 sequenceDiagram
@@ -215,7 +243,13 @@ sequenceDiagram
         alt Validation successful
             S->>S: Create response model
             S->>R: Save(measurement)
-            R->>R: Replace latest measurement
+            R->>R: Compare chronological timestamps
+
+            alt Storage empty or measurement newer
+                R->>R: Store measurement
+            else Measurement older or timestamp equal
+                R->>R: Preserve stored measurement
+            end
             S-->>E: No validation error
             E-->>C: HTTP 200 / Success response
         else Validation failed
@@ -231,6 +265,8 @@ The endpoint handles HTTP communication and JSON deserialization before passing 
 The service validates the measurement before allowing it to be stored.
 
 Only successfully validated measurements reach the repository.
+
+In the corrected implementation, a valid measurement may be accepted without replacing the stored measurement if its timestamp is older than or equal to the existing measurement timestamp.
 
 #### 5.2 UML Sequence Diagram – GET
 
@@ -256,31 +292,58 @@ sequenceDiagram
     end
 ```
 
-The endpoint retrieves the latest accepted measurement through the service and repository.
+The endpoint retrieves the latest stored valid measurement through the service and repository.
+
+The timestamp ordering correction ensures that the stored measurement represents the chronologically latest valid measurement.
 
 If no measurement exists, the API returns HTTP 404 with an understandable error response instead of causing an internal server error.
 
 ### 6. Verification and Limitations
 
-The documented backend behaviour has been verified through local manual API testing.
+The documented backend behaviour has been verified through local manual API testing, confirmation testing and regression testing.
 
-The system overview represents the intended integrated architecture and does not constitute evidence of completed integration.
+Controlled dashboard integration testing was performed on 2026-12-20 using Postman and Google Chrome.
+
+Live integration testing was subsequently performed using Climate Relay and the shared main branch at commit `20d624a`.
+
+Actual sensor measurements were successfully received, processed, retrieved and displayed for indoor humidity, indoor temperature and outdoor temperature.
+
+The system overview represents the intended integrated architecture. Complete system acceptance remains dependent on the outstanding verification activities.
 
 | **Verification Area** | **Status** |
 |---|---|
-| **Module Structure** | Implemented locally |
+| **Module Structure** | Implemented |
 | **Dependency Injection** | Verified through local application execution |
-| **POST Processing** | Verified locally |
+| **POST Processing** | Verified locally and through live relay integration |
 | **Input Validation** | Verified locally |
 | **Measurement Storage** | Verified locally |
-| **GET Processing** | Verified locally |
+| **Chronological Ordering** | Corrected and verified locally |
+| **Timezone-Aware Ordering** | Verified locally |
+| **Concurrent Repository Access** | Implemented; not independently stress-tested |
+| **GET Processing** | Verified locally and through live integration |
 | **Missing Measurement Handling** | Verified locally |
-| **Relay Integration** | Pending |
-| **Dashboard Integration** | Pending |
-| **Shared System Verification** | Pending |
-| **Peer Review** | Pending |
+| **Relay Integration** | Successfully verified |
+| **Dashboard Integration** | Verified through controlled and live integration testing |
+| **Dashboard Error Handling** | Corrected and verified locally |
+| **Shared System Verification** | Three implemented measurement areas verified; indoor pressure outstanding |
+| **Peer Review** | Retrospective review of PR #4 completed; latest corrections awaiting review |
+| **Post-Merge Verification** | Pending |
 
-Outstanding activities include confirmation of shared endpoint and port conventions, verification using actual relay measurements, dashboard integration and integration into the shared main branch.
+The shared application was tested at `https://localhost:8001`.
+
+The dashboard correction introduced in commit `c920938` distinguishes missing measurements from connection failures and prevents stale measurement information from being presented as current data.
+
+The correction was successfully verified locally and submitted through PR #6.
+
+All 20 functional requirements have been verified across the documented test configurations. These cumulative results do not establish final verification of a single merged implementation revision.
+
+A retrospective peer review of PR #4 was completed on 2026-12-20. The review was performed after the pull request had already been merged and does not constitute pre-merge approval.
+
+Peer review of the latest corrections and final post-merge verification remain outstanding.
+
+Indoor pressure remains outside the verified implementation scope and the assigned indoor humidity responsibility.
+
+Detailed verification results are documented in the STC/STCR, RTM and STR.
 
 ### 7. References
 
@@ -293,18 +356,32 @@ Outstanding activities include confirmation of shared endpoint and port conventi
 - [Software Test Summary Report](../testing/Humidity_STR.md)
 - [Jira – Indoor Humidity Monitoring](https://yh-team-otcu20z5.atlassian.net/browse/MD-1)
 - [Jira – Technical Diagrams and Architecture](https://yh-team-otcu20z5.atlassian.net/browse/MD-23)
+- [Jira – Climate Relay Integration](https://yh-team-otcu20z5.atlassian.net/browse/MD-25)
+- [Jira – Peer Review](https://yh-team-otcu20z5.atlassian.net/browse/MD-27)
+- [Jira – Integrated System Verification](https://yh-team-otcu20z5.atlassian.net/browse/MD-28)
+- [Jira – BUG-002](https://yh-team-otcu20z5.atlassian.net/browse/MD-31)
+- [Jira – BUG-003](https://yh-team-otcu20z5.atlassian.net/browse/MD-32)
+- [GitHub – MeasurementDevice Repository](https://github.com/backend-group-F/MeasurementDevice)
+- [GitHub – PR #4](https://github.com/backend-group-F/MeasurementDevice/pull/4)
+- [GitHub – PR #5 – Timestamp Ordering Correction](https://github.com/backend-group-F/MeasurementDevice/pull/5)
+- [GitHub – PR #6 – Dashboard Error Handling Correction](https://github.com/backend-group-F/MeasurementDevice/pull/6)
+- [GitHub – PR #7 – Final Verification Documentation](https://github.com/backend-group-F/MeasurementDevice/pull/7)
 
 ### 8. Approval and Sign-Off
 
-The author confirms that the module diagrams represent the local implementation at the documented level of detail.
+The author confirms that the module diagrams represent the documented implementation and locally verified corrections at the specified level of detail.
 
-The system overview remains subject to final integration verification.
+This approval covers the documented architecture, module responsibilities, measurement processing and completed verification activities.
+
+Outstanding peer reviews, indoor pressure integration and final post-merge verification are excluded from this approval.
+
+This approval does not constitute final acceptance of the integrated system.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
-| Ricardo Fernandez | Author / Module Responsible | 2026-12-11 | RFDL |
+| Ricardo Fernandez | Author / Module Responsible | 2026-12-20 | RFDL |
 | Pending | Peer Reviewer | Pending | Pending |
 
 ---
 
-**MeasurementDevice – Group F | System Architecture | RFDL | v1.0 | 2026-12-11**
+**MeasurementDevice – Group F | System Architecture | RFDL | v1.2 | 2026-12-20**
