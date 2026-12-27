@@ -2,12 +2,25 @@
 const outdoorApiUrl = "/api/measurements/outdoor/temperature/";
 const indoorApiUrl = "/api/measurements/inside/temperature/latest";
 
+// RFDL - Clear stale measurements and distinguish missing data from errors.
+function handleMeasurementError(valueId, prefix, status) {
+    document.getElementById(valueId).textContent = "--";
+    document.getElementById(`${prefix}DeviceId`).textContent = "--";
+    document.getElementById(`${prefix}Type`).textContent = "--";
+    document.getElementById(`${prefix}Location`).textContent = "--";
+    document.getElementById(`${prefix}Timestamp`).textContent = "--";
+    document.getElementById(`${prefix}Status`).textContent =
+        status === 404 ? "Waiting for sensor data" : "Connection error";
+}
+
 async function loadOutdoorTemperature() {
     try {
         const response = await fetch(outdoorApiUrl);
 
         if (!response.ok) {
-            throw new Error("Could not retrieve outdoor temperature.");
+            // RFDL - Handle unsuccessful responses.
+            handleMeasurementError("outdoorTemperature", "outdoor", response.status);
+            return;
         }
 
         const measurement = await response.json();
@@ -30,8 +43,8 @@ async function loadOutdoorTemperature() {
         document.getElementById("outdoorStatus").textContent = "Connected";
 
     } catch (error) {
-        document.getElementById("outdoorStatus").textContent =
-            "Waiting for sensor data";
+        // RFDL - Clear stale data on retrieval failure.
+        handleMeasurementError("outdoorTemperature", "outdoor");
 
         console.error("Outdoor temperature error:", error);
     }
@@ -42,7 +55,9 @@ async function loadIndoorTemperature() {
         const response = await fetch(indoorApiUrl);
 
         if (!response.ok) {
-            throw new Error("Could not retrieve indoor temperature.");
+            // RFDL - Handle unsuccessful responses.
+            handleMeasurementError("indoorTemperature", "indoorTemp", response.status);
+            return;
         }
 
         const measurement = await response.json();
@@ -65,8 +80,8 @@ async function loadIndoorTemperature() {
         document.getElementById("indoorTempStatus").textContent = "Connected";
 
     } catch (error) {
-        document.getElementById("indoorTempStatus").textContent =
-            "Waiting for sensor data";
+        // RFDL - Clear stale data on retrieval failure.
+        handleMeasurementError("indoorTemperature", "indoorTemp");
 
         console.error("Indoor temperature error:", error);
     }
@@ -76,7 +91,9 @@ async function loadIndoorHumidity() {
         const response = await fetch(humidityApiUrl);
 
         if (!response.ok) {
-            throw new Error("Could not retrieve indoor humidity.");
+            // RFDL - Handle unsuccessful responses.
+            handleMeasurementError("indoorHumidity", "humidity", response.status);
+            return;
         }
 
         const measurement = await response.json();
@@ -99,8 +116,8 @@ async function loadIndoorHumidity() {
         document.getElementById("humidityStatus").textContent = "Connected";
 
     } catch (error) {
-        document.getElementById("humidityStatus").textContent =
-            "Waiting for sensor data";
+        // RFDL - Clear stale data on retrieval failure.
+        handleMeasurementError("indoorHumidity", "humidity");
 
         console.error("Indoor humidity error:", error);
     }
