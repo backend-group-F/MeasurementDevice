@@ -13,15 +13,29 @@ public class InsideHumidityRepository : IInsideHumidityRepository
     // Empty until we receive our first valid measurement.
     private InsideHumidityResponse? _latestMeasurement;
 
-    // Replace the previous measurement.
+    // Synchronize access to the stored measurement.
+    private readonly object _lock = new();
+
+    // Save the measurement only if it is newer than the stored measurement.
     public void Save(InsideHumidityResponse measurement)
     {
-        _latestMeasurement = measurement;
+        lock (_lock)
+        {
+            if (_latestMeasurement == null ||
+                measurement.Timestamp > _latestMeasurement.Timestamp)
+            {
+                _latestMeasurement = measurement;
+            }
+        }
     }
 
-    // Get the last saved measurement.
+    // Get the latest measurement according to its timestamp.
     public InsideHumidityResponse? GetLatest()
     {
-        return _latestMeasurement;
+        lock (_lock)
+        {
+            return _latestMeasurement;
+        }
     }
 }
+
