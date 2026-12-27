@@ -8,11 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.2 |
-| **Date** | 2026-12-20 |
+| **Version** | 1.3 |
+| **Date** | 2026-12-27 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Branch** | `docs/final-verification` |
-| **Status** | Functional requirements verified – Final system acceptance pending |
+| **Branch** | `main` (tested revision `cbc36af`) |
+| **Status** | Post-merge verification completed within the three implemented measurement areas; peer approval and full system acceptance outstanding |
 | **Jira Feature** | [MD-1 – F-IH-01](https://yh-team-otcu20z5.atlassian.net/browse/MD-1) |
 
 ### 2. Purpose
@@ -143,7 +143,7 @@ Dashboard functionality was verified through controlled local testing and live r
 
 All three implemented measurement areas successfully displayed actual sensor measurements on the shared dashboard.
 
-The dashboard correction remains subject to peer review and post-merge verification. Complete shared system verification remains outstanding because indoor pressure has not been verified.
+The dashboard correction passed post-merge verification on 2026-12-27. Pre-merge peer approval was not recorded. Complete shared system verification remains partial because indoor pressure has not been verified.
 
 ### 6. Technical Requirements Traceability
 
@@ -161,7 +161,7 @@ Technical requirements are verified through implementation inspection, successfu
 | **TR-IH-08** | Integrate the supplied relay application. | TC-20; TC-25; MD-25; live integration on commit `20d624a`. | Completed |
 | **TR-IH-09** | Retrieve dashboard data from the group API. | TC-20–25; RT-06–13; MD-16–18. | Verified Locally |
 
-Local implementation evidence remains subject to peer review and integrated verification.
+The local implementation evidence is supplemented by final merged-scope verification on 2026-12-27. Peer review remains an outstanding process requirement.
 
 ### 7. Project Requirements Traceability
 
@@ -174,13 +174,13 @@ Project requirements are verified through repository history, Jira planning, doc
 | **PR-IH-03** | Maintain descriptive commits. | Local and remote Git commit history. | Completed |
 | **PR-IH-04** | Create at least one pull request. | MD-26; correction pull requests. | Completed |
 | **PR-IH-05** | Review another student's pull request. | MD-27; retrospective review and approval of PR #4. | Completed |
-| **PR-IH-06** | Merge changes through peer-reviewed pull requests. | PR #5 and PR #6 awaiting peer review; PR #4 reviewed retrospectively after merging. | Partial |
+| **PR-IH-06** | Merge changes through peer-reviewed pull requests. | PRs #5–7 merged without recorded pre-merge peer approval; PR #4 reviewed retrospectively after merging. | Partial |
 | **PR-IH-07** | Maintain agile planning and follow-up. | Jira project MD; MD-21. | Partial |
 | **PR-IH-08** | Define verifiable acceptance criteria. | Four user stories and 26 acceptance criteria; MD-2–5. | Completed |
 | **PR-IH-09** | Maintain assigned responsibilities and current status. | Indoor humidity Jira work items. | Completed |
-| **PR-IH-10** | Document and execute required test cases. | STC/STCR v1.2; functional, confirmation, regression and live integration tests. | Partial |
+| **PR-IH-10** | Document and execute required test cases. | STC/STCR v1.3; functional, confirmation, regression and final three-module integration tests. | Completed within assigned scope |
 | **PR-IH-11** | Maintain documentation in the docs directory. | Requirements, planning and testing documents. | Completed |
-| **PR-IH-12** | Maintain required README documentation. | MD-24; final documentation review. | Partial |
+| **PR-IH-12** | Maintain required README documentation. | MD-24; updated shared and module README; other members' AI disclosures not confirmed. | Partial |
 | **PR-IH-13** | Explain and demonstrate the implemented functionality. | MD-29. | Pending |
 | **PR-IH-14** | Submit the public group repository. | Examination submission. | Pending |
 
@@ -224,7 +224,7 @@ The successful confirmation test does not replace or remove the original failure
 | **Regression Result** | 8 passed | 6 passed |
 | **Current Status** | Corrected and verified locally | Corrected and verified locally |
 
-Both corrections remain subject to peer review and post-merge verification.
+Both corrections were merged and passed final verification on 2026-12-27. Pre-merge peer approval was not recorded.
 
 ### 9. Traceability Summary
 
@@ -261,16 +261,15 @@ The verification results represent cumulative evidence obtained across the teste
 
 This does not establish that all requirements have been verified against a single final merged revision.
 
-Peer review and post-merge verification of the latest corrections remain outstanding.
+On 2026-12-27, 11/11 final verification groups and 2/2 existing xUnit tests passed on merged main (`cbc36af`). This supplements the historical traceability totals without claiming every original test was rerun. See [STC/STCR Section 10.2](Humidity_STC_STCR.md#102-final-post-merge-verification--2026-12-27). Peer approval and full system acceptance remain outstanding.
 
 #### 9.3 Outstanding Dependencies
 
 | **Dependency** | **Reference** |
 |---|---|
-| Peer review and merging of timestamp ordering correction | MD-32; PR #5 |
-| Peer review and merging of dashboard error handling correction | MD-31; PR #6 |
-| Documentation review and merging | MD-22–24; PR #7 |
-| Final post-merge verification | MD-28 |
+| Missing pre-merge peer approval for merged timestamp ordering correction | MD-32; PR #5 |
+| Missing pre-merge peer approval for merged dashboard correction | MD-31; PR #6 |
+| Missing pre-merge peer approval for merged documentation | MD-22–24; PR #7 |
 | Indoor pressure integration and complete shared system verification | MD-28 |
 | Final group README and AI disclosure confirmation | MD-24 |
 | Examination presentation | MD-29 |
@@ -317,7 +316,7 @@ This approval covers the documented traceability of all 43 identified requiremen
 
 The approval includes completed local testing, confirmation testing, regression testing and live integration verification.
 
-Outstanding peer reviews, indoor pressure integration, final post-merge verification and group-wide acceptance are excluded from this approval.
+Outstanding peer reviews, indoor pressure integration and group-wide acceptance are excluded from the historical author approval.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|

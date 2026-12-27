@@ -8,11 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.2 |
-| **Date** | 2026-12-20 |
+| **Version** | 1.3 |
+| **Date** | 2026-12-27 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Branch** | `docs/final-verification` |
-| **Status** | Functional and live integration verified – Final acceptance pending |
+| **Branch** | `main` (tested revision `cbc36af`) |
+| **Status** | Post-merge verification completed within the three implemented measurement areas; peer approval and full system acceptance outstanding |
 | **Jira Reference** | [MD-23](https://yh-team-otcu20z5.atlassian.net/browse/MD-23) |
 
 ### 2. Purpose
@@ -96,7 +96,7 @@ Live relay-to-API and relay-to-dashboard integration was successfully verified f
 
 The indoor pressure measurement area remains unverified and is represented separately in the system overview.
 
-Peer review of the latest corrections, indoor pressure integration and final post-merge system verification remain outstanding.
+On 2026-12-27, post-merge verification on main (`cbc36af`) passed for the three implemented measurement areas. Peer approval and indoor pressure integration remain outstanding.
 
 ### 4. Module Architecture
 
@@ -213,7 +213,7 @@ Repository storage and retrieval operations are synchronized using a lock.
 
 The chronological ordering and synchronization mechanisms were introduced in correction commit `e2ff6fd` following the identification of BUG-003.
 
-The correction was successfully verified locally and submitted through PR #5. Peer review and post-merge verification remain outstanding.
+The correction was verified locally, merged through PR #5 and verified again on main on 2026-12-27. Pre-merge peer approval was not recorded.
 
 Restarting the application clears the stored measurement.
 
@@ -326,8 +326,8 @@ The system overview represents the intended integrated architecture. Complete sy
 | **Dashboard Integration** | Verified through controlled and live integration testing |
 | **Dashboard Error Handling** | Corrected and verified locally |
 | **Shared System Verification** | Three implemented measurement areas verified; indoor pressure outstanding |
-| **Peer Review** | Retrospective review of PR #4 completed; latest corrections awaiting review |
-| **Post-Merge Verification** | Pending |
+| **Peer Review** | Retrospective review of PR #4 completed; PRs #5–7 merged without recorded pre-merge peer approval |
+| **Post-Merge Verification** | PASS for three implemented measurement areas on 2026-12-27 (`cbc36af`) |
 
 The shared application was tested at `https://localhost:8001`.
 
@@ -339,7 +339,7 @@ All 20 functional requirements have been verified across the documented test con
 
 A retrospective peer review of PR #4 was completed on 2026-12-20. The review was performed after the pull request had already been merged and does not constitute pre-merge approval.
 
-Peer review of the latest corrections and final post-merge verification remain outstanding.
+PRs #5–7 were merged without recorded pre-merge peer approval. Post-merge verification within the implemented scope is documented in the [STR](../testing/Humidity_STR.md#81-final-post-merge-verification--2026-12-27).
 
 Indoor pressure remains outside the verified implementation scope and the assigned indoor humidity responsibility.
 
@@ -373,7 +373,7 @@ The author confirms that the module diagrams represent the documented implementa
 
 This approval covers the documented architecture, module responsibilities, measurement processing and completed verification activities.
 
-Outstanding peer reviews, indoor pressure integration and final post-merge verification are excluded from this approval.
+Outstanding peer reviews and indoor pressure integration are excluded from the historical author approval.
 
 This approval does not constitute final acceptance of the integrated system.
 

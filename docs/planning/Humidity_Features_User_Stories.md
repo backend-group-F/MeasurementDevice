@@ -145,7 +145,7 @@ The backend implementation, local functional verification, controlled dashboard 
 
 Live integration of the three implemented measurement areas was successfully verified on 2026-12-20.
 
-Peer review of the latest corrections, indoor pressure integration and final post-merge verification remain outstanding.
+On 2026-12-27 the three implemented areas passed post-merge verification on `cbc36af`. Pre-merge peer approval and indoor pressure integration remain outstanding.
 
 
 ### 3. User Stories and Acceptance Criteria
@@ -191,7 +191,7 @@ FR-IH-12, FR-IH-17, FR-IH-18, FR-IH-19, FR-IH-20.
 
 **Integration Status:** Live Climate Relay measurement reception and API retrieval successfully verified on 2026-12-20.
 
-**Outstanding:** Final post-merge verification.
+**Final verification (2026-12-27):** PASS on merged main (`cbc36af`) within the tested scope.
 
 
 #### 3.2 US-IH-02 – Measurement Retrieval
@@ -233,7 +233,7 @@ of BUG-003 in correction commit `e2ff6fd`.
 
 **Verification Status:** Local confirmation and regression testing documented.
 
-**Outstanding:** Peer review and post-merge verification.
+**Final verification (2026-12-27):** PASS on merged main; pre-merge peer approval not recorded.
 
 
 #### 3.3 US-IH-03 – Missing Measurement Handling
@@ -270,7 +270,7 @@ when a request fails.
 **Verification Status:** Verified locally through functional and
 controlled dashboard integration testing.
 
-**Outstanding:** Peer review and post-merge verification of BUG-002.
+**Final verification (2026-12-27):** BUG-002 correction PASS on merged main; pre-merge peer approval not recorded.
 
 #### 3.4 US-IH-04 – Dashboard Monitoring
 
@@ -311,7 +311,7 @@ of 30 seconds.
 
 **Verification Status:** Controlled local dashboard integration testing and live relay-to-dashboard verification successfully completed on 2026-12-20 for all three implemented measurement areas.
 
-**Outstanding:** Final post-merge verification.
+**Final verification (2026-12-27):** PASS on merged main (`cbc36af`) within the tested scope.
 
 ### 4. Requirements Coverage
 
@@ -381,22 +381,21 @@ adapted to the workflow agreed by the group in Jira.
 | Local functional testing | Executed |
 | Defect correction | Locally verified |
 | Version control | Local and remote |
-| Formal test documentation | Updated; review pending |
-| Jira planning | Established; status review pending |
+| Formal test documentation | Updated with final evidence; peer review outstanding |
+| Jira planning | Indoor humidity tracked; group-wide follow-up not fully established |
 | Relay integration | Successfully verified |
 | Dashboard integration | Controlled and live integration verified |
 | Pull requests | Created |
-| Peer review | Retrospective review of PR #4 completed; latest corrections awaiting peer review |
-| Integrated system verification | Three implemented measurement areas verified; indoor pressure and final post-merge verification outstanding |
-| Examination presentation | Pending |
+| Peer review | Retrospective review of PR #4 completed; PRs #5–7 merged without recorded pre-merge peer approval |
+| Integrated system verification | Three implemented measurement areas verified on merged main; indoor pressure outstanding |
+| Examination presentation | Preparation undertaken; individual oral presentation not verified |
 
 Repository write access has been established.
 
 Local implementation and verification do not constitute
 final acceptance of the integrated system.
 
-The latest corrections remain subject to peer review and
-post-merge verification.
+The latest corrections passed post-merge verification on 2026-12-27. The recorded peer-review limitation remains. See the [final test report](../testing/Humidity_STR.md#81-final-post-merge-verification--2026-12-27).
 
 
 ### 6. Definition of Done

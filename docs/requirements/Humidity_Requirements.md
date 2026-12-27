@@ -282,10 +282,11 @@ The following decisions describe the scope of the current implementation:
 
 The following verification activities remain outstanding:
 
-- Final post-merge verification of the previously verified relay-to-API and relay-to-dashboard integration.
-- Peer review and post-merge verification of the latest corrections.
-- Complete shared system verification.
-- Confirmation of the final group scope concerning indoor pressure.
+- Recorded pre-merge peer approval was not obtained for PRs #5–7.
+- Complete shared system verification remains partial because indoor pressure is not integrated or verified in the tested revision.
+- Group-wide acceptance and individual oral examination are not established by the test evidence.
+
+Final post-merge verification of the three implemented measurement areas was completed on 2026-12-27 on main (`cbc36af`). See the [STR](../testing/Humidity_STR.md#81-final-post-merge-verification--2026-12-27).
 
 These limitations do not change the assigned responsibility for indoor humidity.
 

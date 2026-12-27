@@ -8,11 +8,11 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.2 |
-| **Date** | 2026-12-20 |
+| **Version** | 1.3 |
+| **Date** | 2026-12-27 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Test Execution Dates** | 2026-12-10, 2026-12-18 and 2026-12-20 |
-| **Status** | Functional testing and three-module integration verified – Final post-merge verification pending |
+| **Test Execution Dates** | 2026-12-10, 2026-12-18, 2026-12-20 and 2026-12-27 |
+| **Status** | Post-merge verification completed within the three implemented measurement areas; peer approval and full system acceptance outstanding |
 | **Jira Reference** | [MD-22 – Formal QA Documentation](https://yh-team-otcu20z5.atlassian.net/browse/MD-22) |
 
 ### 2. Purpose
@@ -26,6 +26,8 @@ Initial local functional testing was performed on 2026-12-10 using Postman. The 
 Additional integration, confirmation and regression testing was performed on 2026-12-20 using the shared backend and dashboard.
 
 The original local execution results are retained to preserve the test history. Subsequent verification results are documented separately, distinguishing completed testing from outstanding integration activities.
+
+**Execution history:** Sections 3–10.1 retain the evidence and status as recorded before the final merge on 2026-12-27. Section 10.2 records the separate final merged-revision verification. Earlier pending statuses are historical, not current.
 
 ### 3. Test Environment
 
@@ -689,6 +691,43 @@ All three identified defects have implemented corrections and successful local v
 
 This conclusion applies to the tested configurations and scenarios. It does not establish that the latest corrections have been merged or that the complete shared climate measurement system has been fully verified.
 
+#### 10.2 Final Post-Merge Verification – 2026-12-27
+
+**Execution date:** 2026-12-27
+
+**Tested revision:** [`cbc36af`](https://github.com/backend-group-F/MeasurementDevice/commit/cbc36af3fc84b90256e028772ce3807d369a40b6) (merged `main`)
+
+**Environment:** Windows, VS Code, .NET 11, Chrome, local HTTPS on port 8001. Climate Relay was stopped during the controlled HTTP checks.
+
+| **Verification group** | **Expected and observed result** | **Verdict** |
+|---|---|---|
+| 1. Empty storage | GET returns HTTP 404 in all three implemented modules. | PASS |
+| 2. Valid humidity measurement | HTTP 200 on POST and GET; returned measurement matches submitted data. | PASS |
+| 3. Mandatory fields | Each of the six missing fields is rejected. | PASS |
+| 4. Device identification | Empty, whitespace-only and null identifiers are rejected. | PASS |
+| 5. Numerical validation | Out-of-range, non-numeric, non-finite, null and Boolean values are rejected. | PASS |
+| 6. Measurement identification | Incorrect unit, type or location is rejected. | PASS |
+| 7. Timestamp validation | Invalid timestamps and timestamps without a timezone are rejected. | PASS |
+| 8. Data preservation | Invalid and malformed requests do not replace the valid measurement. | PASS |
+| 9. Boundaries | Both 0% and 100% are accepted. | PASS |
+| 10. Timestamp ordering | Older and equal instants preserve the stored value; a newer instant replaces it (60%). | PASS |
+| 11. Module independence | Indoor 23.5 °C and outdoor −5.5 °C are accepted; negative indoor temperature and incorrect outdoor unit are rejected. Humidity remains unchanged. | PASS |
+
+The API build succeeded. The existing xUnit suite ran separately: **2 passed, 0 failed, 0 skipped**. The scripted HTTP verification reported **11/11 groups passed**. These groups are a separate final execution, not additional entries in the historical 19/19 regression total.
+
+Dashboard verification (TC-21–24): controlled values of −5.5 °C, 23.5 °C and 60% appeared in the three cards. After stopping the API, all three cards cleared values and metadata and showed “Connection error”. After restart, they showed “Waiting for sensor data”. After Climate Relay was started, all three displayed values again and showed “Connected”.
+
+| **Measurement Area** | **Relay-supplied value** | **Device ID** | **Timestamp (UTC+01:00)** | **GET / Dashboard** |
+|---|---:|---|---|---|
+| Indoor humidity | 37% | `inside-humi-dht11` | 2026-12-27 14:30:37 | HTTP 200 / PASS |
+| Indoor temperature | 23.5 °C | `inside-temp-bmp180` | 2026-12-27 14:33:21 | HTTP 200 / PASS |
+| Outdoor temperature | 5.5 °C | `outside-temp-ds18b20` | 2026-12-27 14:32:37 | HTTP 200 / PASS |
+| Indoor pressure | Not available | — | — | NOT RUN |
+
+**Result:** PASS within the three implemented measurement areas; complete shared system verification remains PARTIAL (3/4). The relay-to-API-to-dashboard flow was verified, not the physical sensors independently. PR #5 (timestamp ordering), PR #6 (dashboard error handling) and PR #7 (documentation) were merged on 2026-12-27 without recorded pre-merge peer approval. The earlier retrospective review of PR #4 is not pre-merge approval. Full examination acceptance, group-wide review and the oral requirement are not certified by these test results.
+
+The evidence consists of the local build/test terminal output, HTTP verification output, GET response output and dashboard screenshots reviewed on 2026-12-27. The existing historical test cases and original failures remain unchanged.
+
 ### 11. Limitations and Outstanding Verification
 
 #### 11.1 Testing Limitations
@@ -708,8 +747,8 @@ This conclusion applies to the tested configurations and scenarios. It does not 
 | Indoor humidity live relay integration | Completed |
 | Shared integration of three implemented modules | Completed within verified scope |
 | Review of teammate pull request | Completed retrospectively |
-| Timestamp ordering correction | Pending peer review and post-merge verification |
-| Dashboard error handling correction | Pending peer review and post-merge verification |
+| Timestamp ordering correction | Merged; final verification PASS; no recorded pre-merge peer approval |
+| Dashboard error handling correction | Merged; final verification PASS; no recorded pre-merge peer approval |
 | Indoor pressure integration | Not verified |
 | Final system acceptance | Pending |
 
@@ -721,7 +760,7 @@ Indoor pressure remains outside the author's assigned implementation responsibil
 
 The remaining verification activities do not invalidate the successful test results recorded within the verified scope.
 
-Final system acceptance remains dependent on the outstanding peer review, integration and post-merge verification activities.
+Final system acceptance remains dependent on the outstanding peer-review and group-wide integration requirements; the three implemented areas passed post-merge verification.
 
 ### 12. References
 
@@ -752,7 +791,7 @@ The approval covers completed functional testing, confirmation testing, regressi
 
 The approval applies exclusively to the documented test environments, implementation revisions and verified scenarios.
 
-Pending peer reviews of the latest corrections, indoor pressure integration and final post-merge verification are excluded from this approval.
+Pending peer reviews and indoor pressure integration are excluded from the historical author approval. The final merged-revision execution is recorded in Section 10.2.
 
 | **Name** | **Role** | **Date** | **Signature** |
 |---|---|---|---|
