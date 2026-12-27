@@ -15,7 +15,7 @@ The project uses Climate Relay to forward sensor data from an MQTT broker to our
 | Farzana | Outdoor Temperature |
 | Jigar | Indoor Temperature |
 | Ricardo Fernandez (RFDL) | Indoor Humidity |
-| Daniel Behzadmanesh Tehrani | Indoor Pressure (UNCONFIRMED)|
+| Daniel Behzadmanesh Tehrani | Indoor Pressure (not integrated)|
 
 Each group member is responsible for the implementation, validation, testing and documentation of their assigned measurement area.
 
@@ -70,6 +70,10 @@ MeasurementDevice/
 │   │   └── script.js
 │   ├── Program.cs
 │   └── MeasurementDevice.Api.csproj
+├── MeasurementDevice.Tests/
+│   ├── InsideTemperatureTests.cs
+│   ├── MeasurementDevice.Tests.csproj
+│   └── Testfallsbeskrivning.md
 ├── docs/
 │   ├── diagrams/
 │   ├── planning/
@@ -83,7 +87,7 @@ MeasurementDevice/
 
 The application uses a modular structure to keep measurement functionality separated into individual modules.
 
-The project structure above represents the currently available implementation. Indoor pressure is an assigned measurement area whose implementation and integration status remain to be confirmed.
+The project structure above represents the currently available implementation. Indoor pressure is an assigned measurement area but is not integrated into the tested shared implementation.
 
 ## Outdoor Temperature Module
 
@@ -192,11 +196,11 @@ It retrieves measurement data from the API and automatically refreshes every 30 
 
 The dashboard displays the measurement value, device ID, type, location, timestamp and connection status.
 
-The dashboard includes a placeholder for indoor pressure, whose integration status remains to be confirmed.
+The dashboard includes a placeholder for indoor pressure, which is not integrated into the tested shared implementation.
 
-An error handling correction has been implemented and verified locally to distinguish missing measurements from connection failures and prevent stale measurement values from being displayed as current data.
+An error handling correction has been implemented, merged and verified on main to distinguish missing measurements from connection failures and prevent stale measurement values from being displayed as current data.
 
-This correction remains subject to peer review and post-merge verification.
+This correction was verified on main on 2026-12-27; pre-merge peer approval was not recorded.
 
 ## Storage
 
@@ -204,9 +208,9 @@ The currently implemented measurement modules use in-memory repositories to stor
 
 Stored measurements are cleared when the API application restarts.
 
-For indoor humidity, chronological timestamp ordering has been implemented and verified locally to prevent older or equally timestamped measurements from replacing the latest stored measurement.
+For indoor humidity, chronological timestamp ordering has been implemented, merged and verified on main to prevent older or equally timestamped measurements from replacing the latest stored measurement.
 
-This correction remains subject to peer review and post-merge verification.
+This correction was verified on main on 2026-12-27; pre-merge peer approval was not recorded.
 
 Persistent database storage and measurement history are outside the current implementation scope.
 
@@ -236,7 +240,7 @@ Alternatively, the application can be started from the repository root using the
 ```powershell
 dotnet restore MeasurementDevice.Api
 dotnet build MeasurementDevice.Api
-dotnet run --project MeasurementDevice.Api
+dotnet run --project MeasurementDevice.Api --launch-profile https
 ```
 
 The application address is determined by the active launch configuration.
@@ -301,7 +305,9 @@ Three defects were identified, corrected and verified locally, with 19 associate
 
 Live relay-to-dashboard verification was successfully completed on 2026-12-20 for indoor humidity, indoor temperature and outdoor temperature.
 
-Peer review of the latest corrections, indoor pressure integration and final post-merge verification remain outstanding.
+On 2026-12-27, the merged main revision `cbc36af` was built and verified on Windows: 2/2 xUnit tests and 11/11 separate HTTP verification groups passed. The dashboard displayed controlled measurements, cleared stale data during API shutdown, recovered after restart, and displayed Climate Relay readings for all three implemented areas (all GET responses HTTP 200). Indoor humidity was 37%, indoor temperature 23.5 °C and outdoor temperature 5.5 °C. See the [final post-merge results](docs/testing/Humidity_STR.md#81-final-post-merge-verification--2026-12-27).
+
+PRs #5, #6 and #7 were merged without recorded pre-merge peer approval. Indoor pressure remains unintegrated and unverified; full system acceptance and the peer-review requirement are not established.
 
 Detailed results are available in the [Indoor Humidity Test Summary Report](docs/testing/Humidity_STR.md).
 
@@ -341,16 +347,16 @@ A comprehensive disclosure of AI usage, working methodology, Jira automation, ve
 
 ### Other Group Members
 
-Individual AI usage disclosures are to be provided or confirmed by the respective group members before final submission.
+Individual AI usage disclosures for other group members have not been independently confirmed by the indoor humidity author.
 
 ## Known Limitations
 
 - Measurements are stored in memory and are lost when the application restarts.
 - Persistent measurement history is not maintained.
 - Dashboard measurements are refreshed at 30-second intervals.
-- Indoor pressure implementation and integration status remain to be confirmed.
-- The latest indoor humidity and dashboard corrections remain subject to peer review and post-merge verification.
-- Final shared system verification remains outstanding.
+- Indoor pressure is not integrated or verified in the tested shared revision.
+- The latest indoor humidity and dashboard corrections were verified on merged main but lack recorded pre-merge peer approval.
+- Shared integration is verified for three of four measurement areas; full system acceptance remains outstanding.
 
 Additional module-specific limitations are described in the corresponding module documentation.
 

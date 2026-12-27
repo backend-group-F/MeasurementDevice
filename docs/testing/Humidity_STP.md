@@ -11,7 +11,7 @@
 | **Version** | 1.0 |
 | **Date** | 2026-12-11 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Status** | Draft |
+| **Status** | Historical test plan; final execution recorded in STR |
 | **Branch** | `feature/indoor-humidity` |
 | **Jira Feature** | [MD-1 – F-IH-01](https://yh-team-otcu20z5.atlassian.net/browse/MD-1) |
 
@@ -167,6 +167,8 @@ The in-memory repository is cleared when the application restarts.
 | **Final Reporting** | By 2026-12-21 | Pending |
 
 The personal completion deadline is 2026-12-21.
+
+**Final status update – 2026-12-27:** Test documentation and reporting were completed for the implemented humidity scope. The three implemented modules passed final integrated verification on merged main (`cbc36af`). Peer approval before merging PRs #5–7 was not obtained, and indoor pressure was not integrated or verified. The schedule above records the original plan, not current progress. See [STR Section 8.1](Humidity_STR.md#81-final-post-merge-verification--2026-12-27).
 
 ### 12. Entry and Exit Criteria
 

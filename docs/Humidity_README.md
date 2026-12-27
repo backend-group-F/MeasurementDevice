@@ -9,11 +9,11 @@
 | **Project** | MeasurementDevice |
 | **Module** | InsideHumidityModule |
 | **Responsible** | Ricardo Fernandez (RFDL) |
-| **Version** | 1.2 |
-| **Date** | 2026-12-20 |
-| **Branch** | `docs/final-verification` |
+| **Version** | 1.3 |
+| **Date** | 2026-12-27 |
+| **Branch** | `main` (tested revision `cbc36af`) |
 | **Framework** | ASP.NET Core / .NET 11 |
-| **Status** | Functional and live integration verified – Final acceptance pending |
+| **Status** | Post-merge verification completed within the three implemented measurement areas; peer approval and full system acceptance outstanding |
 | **Jira Reference** | [MD-24](https://yh-team-otcu20z5.atlassian.net/browse/MD-24) |
 
 ### 2. System Overview
@@ -101,7 +101,7 @@ Live relay-to-API and relay-to-dashboard integration was successfully verified o
 | **POST** | `/api/measurements/indoor/humidity` | Receive and validate measurements. |
 | **GET** | `/api/measurements/indoor/humidity` | Retrieve the latest stored valid measurement. |
 
-The chronological measurement ordering described below reflects the locally verified correction submitted through PR #5. Final post-merge verification remains outstanding.
+The chronological measurement ordering described below reflects the correction merged through PR #5 and verified on main on 2026-12-27.
 
 #### 4.1 POST – Submit Measurement
 
@@ -238,7 +238,11 @@ All three implemented measurement areas operated successfully during simultaneou
 
 The verification results represent cumulative evidence obtained across the documented implementation revisions and correction branches.
 
-Peer review and post-merge verification of the latest corrections remain outstanding.
+Post-merge verification of the latest corrections was completed on 2026-12-27; pre-merge peer approval was not recorded.
+
+#### 8.2.1 Final Post-Merge Verification – 2026-12-27
+
+On merged main (`cbc36af`), the API build succeeded, the xUnit suite passed 2/2 tests and 11/11 scripted HTTP verification groups passed. The dashboard displayed the controlled values, handled API shutdown and empty storage correctly, and recovered when Climate Relay supplied new data. All three implemented measurement areas returned HTTP 200: indoor humidity 37%, indoor temperature 23.5 °C and outdoor temperature 5.5 °C. See the [final execution results](testing/Humidity_STC_STCR.md#102-final-post-merge-verification--2026-12-27) and [summary report](testing/Humidity_STR.md#81-final-post-merge-verification--2026-12-27). Indoor pressure was not tested.
 
 #### 8.3 QA Documentation
 
@@ -292,15 +296,15 @@ Jira is used for planning, implementation tasks, verification activities and def
 | **Pull Request** | **Purpose** | **Status** |
 |---|---|---|
 | [PR #4](https://github.com/backend-group-F/MeasurementDevice/pull/4) | Teammate contribution and shared application configuration. | Retrospectively reviewed and approved |
-| [PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5) | Timestamp ordering correction. | Awaiting peer review and integration |
-| [PR #6](https://github.com/backend-group-F/MeasurementDevice/pull/6) | Dashboard error handling correction. | Awaiting peer review and integration |
-| [PR #7](https://github.com/backend-group-F/MeasurementDevice/pull/7) | Final verification documentation. | Awaiting peer review and integration |
+| [PR #5](https://github.com/backend-group-F/MeasurementDevice/pull/5) | Timestamp ordering correction. | Merged 2026-12-27; no recorded pre-merge peer approval |
+| [PR #6](https://github.com/backend-group-F/MeasurementDevice/pull/6) | Dashboard error handling correction. | Merged 2026-12-27; no recorded pre-merge peer approval |
+| [PR #7](https://github.com/backend-group-F/MeasurementDevice/pull/7) | Final verification documentation. | Merged 2026-12-27; no recorded pre-merge peer approval |
 
 Repository write access has been established and changes have been submitted through pull requests.
 
 A retrospective review of PR #4 was completed on 2026-12-20. This review was performed after the pull request had already been merged and does not constitute pre-merge approval.
 
-The latest corrections and documentation updates remain subject to peer review and final integration verification.
+The latest corrections and documentation updates were merged on 2026-12-27. The three implemented measurement areas were verified on merged main (`cbc36af`). Pre-merge peer approval for PRs #5–7 was not obtained.
 
 ### 10. AI Usage
 
@@ -413,12 +417,12 @@ The responsible student retains accountability for the implementation, technical
 - Restarting the application clears stored measurements.
 - Measurement history is not maintained.
 - The dashboard retrieves measurements at 30-second intervals.
-- Peer review and post-merge verification of the latest corrections remain outstanding.
+- Post-merge verification of the latest corrections was completed on 2026-12-27; pre-merge peer approval was not recorded.
 - Complete shared system verification remains outstanding.
 - Indoor pressure was not verified and is outside the assigned indoor humidity responsibility.
 - Concurrent repository access has not been independently stress-tested.
 - Dedicated performance and security testing have not been performed.
-- Cumulative verification results do not establish final acceptance of a single merged implementation revision.
+- The final merged-revision verification covers three implemented areas; it does not establish full system or examination acceptance.
 
 ### 12. Approval and Sign-Off
 
@@ -426,7 +430,7 @@ The author confirms that this document describes the module implementation, tech
 
 This approval covers the completed functional, confirmation, regression and live integration testing within the documented scope and tested implementation revisions.
 
-Outstanding peer reviews, indoor pressure integration and final post-merge verification are excluded from this approval.
+Outstanding peer reviews and indoor pressure integration are excluded from the historical author approval. The final execution results are recorded separately.
 
 This approval does not constitute final acceptance of the integrated system.
 

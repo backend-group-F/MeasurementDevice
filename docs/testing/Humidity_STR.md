@@ -8,12 +8,12 @@
 |---|---|
 | **Project** | MeasurementDevice – Group F |
 | **Measurement Area** | Inside Humidity |
-| **Version** | 1.2 |
-| **Date** | 2026-12-20 |
+| **Version** | 1.3 |
+| **Date** | 2026-12-27 |
 | **Author** | Ricardo Fernandez (RFDL) |
-| **Test Execution Dates** | 2026-12-10, 2026-12-18 and 2026-12-20 |
-| **Branch** | `docs/final-verification` |
-| **Status** | Functional and live integration verification completed within scope – Final acceptance pending |
+| **Test Execution Dates** | 2026-12-10, 2026-12-18, 2026-12-20 and 2026-12-27 |
+| **Branch** | `main` (tested revision `cbc36af`) |
+| **Status** | Post-merge verification completed within the three implemented measurement areas; peer approval and full system acceptance outstanding |
 
 ### 2. Purpose
 
@@ -71,7 +71,7 @@ Complete indoor humidity relay reception, retrieval and dashboard presentation w
 
 The results represent cumulative verification evidence across the tested implementation revisions.
 
-The latest corrections require peer review and post-merge verification before final acceptance can be established.
+The latest corrections passed post-merge verification on 2026-12-27. Missing pre-merge peer approval and indoor pressure integration prevent full acceptance from being established.
 
 #### 4.2 Requirements Traceability
 
@@ -129,7 +129,7 @@ Subsequent live integration testing on 2026-12-20 confirmed successful measureme
 
 All three implemented measurement areas operated successfully within the verified scope.
 
-Complete shared system verification remains outstanding because indoor pressure has not been verified and the latest corrections require post-merge verification.
+The three implemented areas passed final post-merge verification on 2026-12-27. Complete shared system verification remains partial because indoor pressure has not been verified.
 
 Detailed integration evidence is maintained in STC/STCR Sections 9.1 and 9.6.
 
@@ -148,7 +148,7 @@ Detailed integration evidence is maintained in STC/STCR Sections 9.1 and 9.6.
 | Identified defects | 3 |
 | Implemented corrections | 3 |
 | Locally verified corrections | 3 |
-| Corrections awaiting final peer review and integration | 2 |
+| Corrections merged and verified on main (without recorded pre-merge peer approval) | 2 |
 
 The original failed executions remain documented in the STC/STCR
 to preserve defect traceability.
@@ -161,14 +161,14 @@ defect closure or final acceptance of the integrated system.
 | **Activity / Risk** | **Reference** | **Status** |
 |---|---|---|
 | Indoor humidity relay integration | **TC-20 / MD-25** | Completed |
-| Dashboard post-merge verification | **TC-21–24 / MD-15–18** | Pending |
+| Dashboard post-merge verification | **TC-21–24 / MD-15–18** | PASS (2026-12-27) |
 | Shared system verification | **TC-25 / MD-28** | Partial |
 | Repository write permissions | **MD-26** | Resolved |
 | Review of teammate pull request | **MD-27 / PR #4** | Completed retrospectively |
-| Timestamp ordering correction review | **MD-32 / PR #5** | Pending |
-| Dashboard error handling correction review | **MD-31 / PR #6** | Pending |
-| Final documentation review | **MD-22–24 / PR #7** | Pending |
-| Final post-merge regression testing | **STC/STCR / MD-28** | Pending |
+| Timestamp ordering correction review | **MD-32 / PR #5** | Merged; no recorded pre-merge approval |
+| Dashboard error handling correction review | **MD-31 / PR #6** | Merged; no recorded pre-merge approval |
+| Final documentation review | **MD-22–24 / PR #7** | Merged; no recorded pre-merge approval |
+| Final post-merge regression testing | **STC/STCR / MD-28** | 11/11 HTTP verification groups; 2/2 xUnit tests passed |
 | Indoor pressure verification | **TC-25** | Not verified |
 
 #### 6.1 Testing Limitations
@@ -181,7 +181,7 @@ defect closure or final acceptance of the integrated system.
 - The latest corrections were verified in their respective local branch configurations.
 - Live relay integration was verified on the shared main branch at commit `20d624a`.
 - Indoor pressure was not included in the completed integration verification.
-- Final verification against a single merged implementation revision remains outstanding.
+- The final merged-revision verification tested three modules; it did not cover indoor pressure or rerun every historical test individually.
 
 ### 7. Exit Criteria Assessment
 
@@ -202,7 +202,7 @@ Indoor humidity relay and dashboard integration have been successfully verified.
 
 The overall exit criteria defined in the Software Test Plan remain partially satisfied.
 
-Final completion requires peer review, merging of the latest corrections and post-merge verification.
+The latest corrections are merged and verified within scope. The pre-merge peer-review requirement is not fulfilled by that verification.
 
 Complete group-wide system acceptance also requires verification of indoor pressure.
 
@@ -231,9 +231,22 @@ The consolidated verification results are:
 | Shared system verification | PARTIAL |
 | Final system acceptance | Pending |
 
-Based on the documented evidence, the indoor humidity module is considered ready for final peer review and post-merge verification.
+Based on the documented evidence, the indoor humidity module passed final verification within the implemented scope on merged main. Group-wide acceptance and required peer review remain outstanding.
 
 Final system acceptance remains dependent on the completion of outstanding integration activities and examination requirements.
+
+#### 8.1 Final Post-Merge Verification – 2026-12-27
+
+The API build succeeded and **2/2 xUnit tests** passed (0 failed, 0 skipped). **11/11 separate HTTP verification groups** passed on merged main (`cbc36af`), including mandatory fields, humidity validation, data preservation, boundaries, chronological ordering and separate operation of the temperature modules. The dashboard changed from connected readings to Connection error during shutdown, Waiting for sensor data after restart, then Connected when relay data arrived. All three GET requests returned HTTP 200.
+
+| **Measurement Area** | **Final relay-supplied value** | **Verdict** |
+|---|---:|---|
+| Indoor humidity | 37% | PASS |
+| Indoor temperature | 23.5 °C | PASS |
+| Outdoor temperature | 5.5 °C | PASS |
+| Indoor pressure | Not available | NOT RUN |
+
+See the [detailed execution results and evidence](Humidity_STC_STCR.md#102-final-post-merge-verification--2026-12-27). The historical 20/20 functional requirements, 43/43 traceability mappings and 19/19 regression cases are cumulative; the final 11 groups are a separate verification run. The verified scope passed; shared system verification remains PARTIAL (3/4). PRs #5–7 were merged without recorded pre-merge peer approval. No formal examination grade or oral presentation is certified by this report.
 
 ### 9. References
 
@@ -263,7 +276,7 @@ The author confirms that this report accurately summarizes the documented verifi
 
 This approval covers the completed functional, confirmation, regression and live integration testing within the documented scope and tested implementation revisions.
 
-Outstanding peer reviews, indoor pressure integration and final post-merge verification are excluded from this approval.
+Outstanding peer reviews and indoor pressure integration are excluded from the historical author approval. Final merged-revision results are recorded separately in Section 8.1.
 
 This approval does not constitute final system acceptance.
 
